@@ -140,7 +140,7 @@ private theorem totalCorrectness : Spec.budgetRemainingWeak Captured.program := 
         .step { frames := [{ defId := 0, blockIdx := 1, stmtIdx := 7, locals := [.immediate (some vr), .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate none, .immediate none] }], callerMem := ⟨[]⟩, mem := entryMemory } := by
       change (match (match evalBinOp .sub v1 v2 with
         | .error k => Except.error k
-        | .ok res => Except.ok (res, [.immediate none, .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate none, .immediate none], entryMemory)) with
+        | .ok res => Except.ok (res, ([LocalSlot.immediate none, LocalSlot.immediate (some v1), LocalSlot.immediate (some v2), LocalSlot.immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.immediate none, LocalSlot.immediate none] : List LocalSlot), entryMemory)) with
         | .error k => StepResult.fault k
         | .ok (val, ls1, m1) => match writePlace ls1 m1 0 (.int .i32 false) val with
           | .error k => StepResult.fault k

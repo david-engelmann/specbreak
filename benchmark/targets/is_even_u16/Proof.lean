@@ -49,7 +49,9 @@ private theorem totalCorrectness : Spec.isEvenWeak Captured.program := by
   have hrBitsM : rBits.toNat < intWidthModulus .i16 := by
     dsimp only [rBits]
     change Nat.mod (Nat.land x.toNat 1) (Nat.pow 2 128) < intWidthModulus .i16
-    rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (bitAnd_one_lt_i16 x.toNat) (intWidthModulus_le_pow_128 .i16))]
+    have hM : Nat.mod (Nat.land x.toNat 1) (Nat.pow 2 128) = Nat.land x.toNat 1 :=
+      Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (bitAnd_one_lt_i16 x.toNat) (intWidthModulus_le_pow_128 .i16))
+    rw [hM]
     exact bitAnd_one_lt_i16 x.toNat
   have hrBitsTrunc : truncateBits .i16 rBits = rBits := truncateBits_of_toNat_lt hrBitsM
   let vAnd : Val := .scalar ⟨.i16, false, rBits⟩
@@ -66,13 +68,16 @@ private theorem totalCorrectness : Spec.isEvenWeak Captured.program := by
     have hrNat : rBits.toNat = Nat.land x.toNat 1 := by
       dsimp only [rBits]
       change Nat.mod (Nat.land x.toNat 1) (Nat.pow 2 128) = Nat.land x.toNat 1
-      rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (bitAnd_one_lt_i16 x.toNat) (intWidthModulus_le_pow_128 .i16))]
+      exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (bitAnd_one_lt_i16 x.toNat) (intWidthModulus_le_pow_128 .i16))
     have h0Nat : (BitVec.ofNat 128 0).toNat = 0 := rfl
     rw [hrNat, h0Nat]
     cases h : decide (Nat.land x.toNat 1 = 0) with
     | true =>
       have hZ : Nat.land x.toNat 1 = 0 := of_decide_eq_true h
-      rw [hZ]; rfl
+      rw [hZ]
+      dsimp only [rBool]
+      rw [h]
+      rfl
     | false =>
       have hNz : Nat.land x.toNat 1 ≠ 0 := fun hh => by rw [decide_eq_true hh] at h; cases h
       have hBeq : (Int.ofNat (Nat.land x.toNat 1) == Int.ofNat 0) = false := by
@@ -81,7 +86,10 @@ private theorem totalCorrectness : Spec.isEvenWeak Captured.program := by
         | true =>
           have hEqInt : Int.ofNat (Nat.land x.toNat 1) = Int.ofNat 0 := of_decide_eq_true hc
           exact False.elim (hNz (Int.ofNat.inj hEqInt))
-      rw [hBeq]; rfl
+      rw [hBeq]
+      dsimp only [rBool]
+      rw [h]
+      rfl
   refine ⟨rBool, (fun hr => land_one_eq_zero_imp_mod_two (of_decide_eq_true hr)), ?_⟩
   unfold Behavior ReachesResult
   rw [initState_entryProgForBody (p := Captured.program) (defId := 0) (body := Captured.body_0) rfl rfl hValid]
@@ -106,7 +114,7 @@ private theorem totalCorrectness : Spec.isEvenWeak Captured.program := by
       .step { frames := [{ defId := 0, blockIdx := 0, stmtIdx := 4, locals := [.immediate none, .immediate (some vx), .immediate (some vAnd), .immediate none] }], callerMem := ⟨[]⟩, mem := entryMemory } := by
     change (match (match evalBinOp .bitAnd vx (.scalar ⟨.i16, false, BitVec.ofNat 128 1⟩) with
       | .error k => Except.error k
-      | .ok res => Except.ok (res, [.immediate none, .immediate (some vx), .immediate none, .immediate none], entryMemory)) with
+      | .ok res => Except.ok (res, ([LocalSlot.immediate none, LocalSlot.immediate (some vx), LocalSlot.immediate none, LocalSlot.immediate none] : List LocalSlot), entryMemory)) with
       | .error k => StepResult.fault k
       | .ok (val, ls1, m1) => match writePlace ls1 m1 2 (.int .i16 false) val with
         | .error k => StepResult.fault k

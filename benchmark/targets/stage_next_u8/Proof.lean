@@ -51,6 +51,7 @@ private theorem totalCorrectness : Spec.stageNextWeak Captured.program := by
         | true => rfl
         | false =>
           have hBeq : (Int.ofNat pulled.toNat == Int.ofNat 0) = true := by
+            dsimp only [bne] at hc
             cases hb : (Int.ofNat pulled.toNat == Int.ofNat 0) with
             | true => rfl
             | false => rw [hb] at hc; cases hc
@@ -177,7 +178,9 @@ private theorem totalCorrectness : Spec.stageNextWeak Captured.program := by
       have hrNat : r.toNat = stage.toNat + 1 := by
         dsimp only [r]
         change Nat.mod (Nat.mod (stage.toNat + 1) (intWidthModulus .i8)) (Nat.pow 2 128) = stage.toNat + 1
-        rw [Nat.mod_eq_of_lt hSumLt, Nat.mod_eq_of_lt (Nat.lt_trans hSumLt (by decide))]
+        have hM1 : Nat.mod (stage.toNat + 1) (intWidthModulus .i8) = stage.toNat + 1 := Nat.mod_eq_of_lt hSumLt
+        rw [hM1]
+        exact Nat.mod_eq_of_lt (Nat.lt_trans hSumLt (by decide))
       have hr : truncateBits .i8 r = r := by
         apply truncateBits_of_toNat_lt
         rw [hrNat]
@@ -215,7 +218,7 @@ private theorem totalCorrectness : Spec.stageNextWeak Captured.program := by
           .step { frames := [{ defId := 0, blockIdx := 2, stmtIdx := 4, locals := [.immediate (some vr), .immediate (some vs), .immediate (some vp), .immediate none, .dead, .immediate none, .dead, .immediate none] }], callerMem := ⟨[]⟩, mem := entryMemory } := by
         change (match (match evalBinOp .add vs (.scalar ⟨.i8, false, BitVec.ofNat 128 1⟩) with
           | .error k => Except.error k
-          | .ok res => Except.ok (res, [.immediate none, .immediate (some vs), .immediate (some vp), .immediate none, .dead, .immediate none, .dead, .immediate none], entryMemory)) with
+          | .ok res => Except.ok (res, ([LocalSlot.immediate none, LocalSlot.immediate (some vs), LocalSlot.immediate (some vp), LocalSlot.immediate none, LocalSlot.dead, LocalSlot.immediate none, LocalSlot.dead, LocalSlot.immediate none] : List LocalSlot), entryMemory)) with
           | .error k => StepResult.fault k
           | .ok (val, ls1, m1) => match writePlace ls1 m1 0 (.int .i8 false) val with
             | .error k => StepResult.fault k
@@ -226,7 +229,7 @@ private theorem totalCorrectness : Spec.stageNextWeak Captured.program := by
       have hPost : Reaches (entryProgForBody Captured.program 0)
           { frames := [{ defId := 0, blockIdx := 1, stmtIdx := 5, locals := [.immediate none, .immediate (some vs), .immediate (some vp), .immediate none, .dead, .immediate (some (.bool true)), .immediate none, .dead] }], callerMem := ⟨[]⟩, mem := entryMemory }
           { frames := [{ defId := 0, blockIdx := 6, stmtIdx := 2, locals := [.immediate (some vr), .immediate (some vs), .immediate (some vp), .dead, .dead, .dead, .dead, .dead] }], callerMem := ⟨[]⟩, mem := entryMemory } :=
-        .tail (.tail (.tail (.tail (.tail (.tail (.tail (.tail (.refl _) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, hB2_2⟩) ⟨0, rfl, hB2_3⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩
+        .tail (.tail (.tail (.tail (.tail (.tail (.tail (.tail (.tail (.refl _) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, hB2_2⟩) ⟨0, rfl, hB2_3⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩
       exact ⟨_, reaches_trans hPre hPost, 0, rfl, rfl⟩
 
 public theorem verify : Expected.claim := by

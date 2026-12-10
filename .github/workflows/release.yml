@@ -19,45 +19,46 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-musl
-            asset: specbreak-${{ github.ref_name }}-x86_64-unknown-linux-musl.tar.gz
+            targets: "x86_64-unknown-linux-musl"
+            rust_targets: "x86_64-unknown-linux-musl"
+            artifact_name: "cli-x86_64-unknown-linux-musl"
           - os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-musl
-            asset: specbreak-${{ github.ref_name }}-aarch64-unknown-linux-musl.tar.gz
+            targets: "aarch64-unknown-linux-musl"
+            rust_targets: "aarch64-unknown-linux-musl"
+            artifact_name: "cli-aarch64-unknown-linux-musl"
           - os: macos-latest
-            target: aarch64-apple-darwin
-            asset: specbreak-${{ github.ref_name }}-aarch64-apple-darwin.tar.gz
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            asset: specbreak-${{ github.ref_name }}-x86_64-apple-darwin.tar.gz
+            targets: "aarch64-apple-darwin x86_64-apple-darwin"
+            rust_targets: "aarch64-apple-darwin,x86_64-apple-darwin"
+            artifact_name: "cli-macos"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.rust_targets }}
       - name: Install musl-tools on Linux
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
       - name: Build release binaries
         run: |
-          cargo build --release --locked --target "${{ matrix.target }}" --bin specbreak --bin specbreak-judge
-          mkdir -p staging
-          cp "target/${{ matrix.target }}/release/specbreak" staging/
-          cp "target/${{ matrix.target }}/release/specbreak-judge" staging/
-          cp LICENSE-MIT LICENSE-APACHE README.md staging/
           mkdir -p release-assets
-          tar -C staging -czf "release-assets/${{ matrix.asset }}" .
-      - name: Smoke test Linux x86_64 archive on Debian 12, Ubuntu 22.04, and RHEL 9
-        if: matrix.target == 'x86_64-unknown-linux-musl'
-        run: |
-          for img in debian:12 ubuntu:22.04 redhat/ubi9; do
-            docker run --rm -v "$PWD/staging:/bin_dir:ro" "$img" /bin_dir/specbreak doctor --format json
+          for tgt in ${{ matrix.targets }}; do
+            cargo build --release --locked --target "$tgt" --bin specbreak --bin specbreak-judge
+            rm -rf staging && mkdir -p staging
+            cp "target/$tgt/release/specbreak" staging/
+            cp "target/$tgt/release/specbreak-judge" staging/
+            cp LICENSE-MIT LICENSE-APACHE README.md staging/
+            tar -C staging -czf "release-assets/specbreak-${{ github.ref_name }}-${tgt}.tar.gz" .
+            if [ "$tgt" = "x86_64-unknown-linux-musl" ]; then
+              for img in debian:12 ubuntu:22.04 redhat/ubi9; do
+                docker run --rm -v "$PWD/staging:/bin_dir:ro" "$img" /bin_dir/specbreak doctor --format json
+              done
+            fi
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: cli-${{ matrix.target }}
-          path: release-assets/${{ matrix.asset }}
+          name: ${{ matrix.artifact_name }}
+          path: release-assets/*.tar.gz
 
   wheels:
     strategy:

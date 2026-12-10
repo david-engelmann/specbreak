@@ -55,7 +55,7 @@ jobs:
               done
             fi
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}
           path: release-assets/*.tar.gz
@@ -95,7 +95,7 @@ jobs:
         run: |
           python3 -m pip install wheels-out/*.whl
           python3 -c "import specbreak as sb; assert sb.anneal_pin() == 'anneal-v0.2.0-alpha.17'; assert sb.testing.ScriptedJudge is not None; print('wheel smoke ok')"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ strategy.job-index }}
           path: wheels-out/*.whl
@@ -109,7 +109,7 @@ jobs:
           working-directory: bindings/python
           command: sdist
           args: --out ../../wheels-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: wheels-out/*.tar.gz

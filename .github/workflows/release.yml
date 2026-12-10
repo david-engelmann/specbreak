@@ -150,7 +150,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: cli-*
           path: all-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: all-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: all-artifacts/sdist
       - name: Collect release assets and compute SHA256SUMS
         run: |
           mkdir -p dist-release

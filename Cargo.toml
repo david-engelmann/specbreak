@@ -7,11 +7,12 @@ authors = ["David Engelmann"]
 license = "MIT OR Apache-2.0"
 description = "A jailbreak for formal specifications: pay a rival model to ship a wrong Rust program with a genuine kernel-checked proof, and price the break."
 repository = "https://github.com/david-engelmann/specbreak"
+homepage = "https://david-engelmann.github.io/specbreak/"
 documentation = "https://docs.rs/specbreak"
 readme = "README.md"
 keywords = ["verification", "formal-methods", "specification", "lean", "anneal"]
 categories = ["command-line-utilities", "development-tools", "development-tools::testing"]
-exclude = ["bindings/", "docker/", "book/", ".github/", "scripts/", "tests/independent_emitter.py"]
+exclude = ["bindings/", "docker/", "book/", ".github/", "scripts/", "tests/independent_emitter.py", "benchmark/", "examples/", "docs/", "action.yml", ".dockerignore", "deny.toml"]
 
 [workspace]
 members = [".", "bindings/python"]

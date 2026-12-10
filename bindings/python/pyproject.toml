@@ -27,8 +27,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/david-engelmann/specbreak"
+Homepage = "https://david-engelmann.github.io/specbreak/"
+Documentation = "https://david-engelmann.github.io/specbreak/"
 Repository = "https://github.com/david-engelmann/specbreak"
+Changelog = "https://github.com/david-engelmann/specbreak/blob/main/CHANGELOG.md"
+Issues = "https://github.com/david-engelmann/specbreak/issues"
 
 [tool.maturin]
 python-source = "python"

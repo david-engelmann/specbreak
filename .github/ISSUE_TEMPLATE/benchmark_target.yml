@@ -1,0 +1,28 @@
+name: Benchmark Target
+description: Propose a new weak spec or tight control target for the benchmark suite
+title: "[benchmark]: "
+labels: ["benchmark"]
+body:
+  - type: input
+    id: target_name
+    attributes:
+      label: Target Name
+      placeholder: "e.g. checked_index_u16"
+    validations:
+      required: true
+  - type: dropdown
+    id: class
+    attributes:
+      label: Target Class
+      options:
+        - Weak (expected broken)
+        - Control (expected unbroken)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Specification, Reference, and Known Rival
+      description: Describe the Anneal Profile v1 function signature, domain predicate, and gap being tested.
+    validations:
+      required: true

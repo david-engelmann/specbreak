@@ -4,7 +4,13 @@
 
 Spec-driven development made the spec the source of truth. `specbreak` makes it earn that.
 
+[![CI](https://github.com/david-engelmann/specbreak/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/specbreak/actions/workflows/ci.yml)
+[![Handbook](https://img.shields.io/badge/docs-handbook-blue.svg)](https://david-engelmann.github.io/specbreak/)
+[![Crates.io](https://img.shields.io/crates/v/specbreak.svg)](https://crates.io/crates/specbreak)
+[![PyPI](https://img.shields.io/pypi/v/specbreak.svg)](https://pypi.org/project/specbreak/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
+
+![specbreak unbroken badge](docs/assets/badge-unbroken.svg) ![specbreak broken badge](docs/assets/badge-broken.svg)
 
 `specbreak` is **the first tool that prices a spec**. A proof tells you the code matches the spec; only an attack on the spec tells you the spec matches the intent. A spec is as strong as the cheapest wrong program it accepts.
 
@@ -213,12 +219,31 @@ Read the full page at [docs/what-this-does-not-prove.md](docs/what-this-does-not
 2. The breaker seat must come from a **different model family** than the spec seat, enforced by the judge and recorded in the receipt.
 3. Spec strength is reported as a **priced break cost** under a pre-registered normalization profile in an open JSON schema (`specbreak-receipt/1`) that other tools can emit and replay.
 
+## Benchmarks (v0.1.0, Untainted Against `anneal-v0.2.0-alpha.17`)
+
+Every target below is verified on Linux `x86_64` under `linux_bwrap` with `taint_reasons == []` against pinned `google/anneal` (`anneal-v0.2.0-alpha.17`), and its [committed bundle](benchmark/) is replayed and digest-verified on every CI run across `ubuntu-latest`, `ubuntu-24.04-arm`, and `macos-latest`:
+
+| Target | Class | Verdict | Search | Witness Input | Ref vs Rival | Receipt Digest Prefix |
+| --- | --- | --- | --- | --- | --- | --- |
+| `clamp_u8` | Weak | `broken` | `exhaustive` | `x=1, lo=0, hi=1` | `1` vs `0` | `e63d4578db22` |
+| `min_u8` | Weak | `broken` | `exhaustive` | `a=1, b=1` | `1` vs `0` | `7a69bdcab9a0` |
+| `max_u8` | Weak | `broken` | `exhaustive` | `a=0, b=0` | `0` vs `255` | `7aefadb28845` |
+| `saturating_sub_u8` | Weak | `broken` | `exhaustive` | `a=1, b=0` | `1` vs `0` | `2cf2b11e9122` |
+| `is_even_u16` | Weak | `broken` | `exhaustive` | `x=0` | `true` vs `false` | `b46a4d1ea075` |
+| `stage_next_u8` | Weak | `broken` | `exhaustive` | `stage=0, pulled=1` | `1` vs `0` | `b5132e8f2db0` |
+| `budget_remaining_u32` | Weak | `broken` | `sampled` | `budget=1, spent=0` | `1` vs `0` | `d78c2b5aae96` |
+| `lease_remaining_u64` | Weak | `broken` | `sampled` | `lease=1, elapsed=0` | `1` vs `0` | `f7eafe07bac6` |
+| `control_max_u8` | Control | `unbroken` | `exhaustive` | None | Exact match | `622bc6f66b93` |
+| `control_saturating_sub_u8` | Control | `unbroken` | `exhaustive` | None | Exact match | `a54a86b56b53` |
+
 ## Integrations
 
+- Handbook: [david-engelmann.github.io/specbreak](https://david-engelmann.github.io/specbreak/)
 - Composite GitHub Action: [action.yml](action.yml)
 - Two-step `anneal` + `specbreak` CI workflow: [examples/anneal-ci/workflow.yml](examples/anneal-ci/workflow.yml)
 - JSON Schemas and canonical test vectors: [schemas/](schemas/)
 - Seeded benchmark suite: [benchmark/](benchmark/)
+- Project governance and policies: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 

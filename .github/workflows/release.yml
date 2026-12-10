@@ -65,15 +65,19 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            args: "--manylinux 2_28 --target x86_64-unknown-linux-gnu"
+            manylinux: "2_28"
+            args: "--release --out ../../wheels-out"
           - os: ubuntu-24.04-arm
-            args: "--manylinux 2_28 --target aarch64-unknown-linux-gnu"
+            manylinux: "2_28"
+            args: "--release --out ../../wheels-out"
           - os: macos-latest
-            args: "--target universal2-apple-darwin"
+            manylinux: ""
+            args: "--release --out ../../wheels-out --target universal2-apple-darwin"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - if: matrix.os == 'macos-latest'
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-apple-darwin,aarch64-apple-darwin
       - uses: actions/setup-python@v5
@@ -84,7 +88,12 @@ jobs:
         with:
           working-directory: bindings/python
           command: build
-          args: --release --out ../../wheels-out ${{ matrix.args }}
+          manylinux: ${{ matrix.manylinux }}
+          args: ${{ matrix.args }}
+      - name: Smoke-test built wheel
+        run: |
+          python3 -m pip install wheels-out/*.whl
+          python3 -c "import specbreak as sb; assert sb.anneal_pin() == 'anneal-v0.2.0-alpha.17'; assert sb.testing.ScriptedJudge is not None; print('wheel smoke ok')"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ strategy.job-index }}

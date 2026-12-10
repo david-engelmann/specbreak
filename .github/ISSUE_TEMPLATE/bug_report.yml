@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug in specbreak CLI, Python bindings, differential runner, or judge backend
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear description of what happened vs what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal Reproduction
+      description: Command, manifest, or Python snippet (plus specbreak doctor output if relevant).
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and Version
+      placeholder: "e.g. Ubuntu 22.04 x86_64 / macOS 15 arm64, specbreak 0.1.0"
+    validations:
+      required: true

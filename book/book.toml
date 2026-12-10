@@ -6,3 +6,10 @@ title = "specbreak Handbook"
 
 [build]
 build-dir = "book"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/david-engelmann/specbreak"
+edit-url-template = "https://github.com/david-engelmann/specbreak/edit/main/book/{path}"
+site-url = "/specbreak/"

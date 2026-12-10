@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="specbreak: Every spec has a price.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111b2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="8" fill="url(#accent)"/>
+
+  <!-- Main panel -->
+  <rect x="72" y="64" width="1136" height="512" rx="18" fill="#0f172a" fill-opacity="0.92" stroke="#334155" stroke-width="2"/>
+
+  <!-- Wordmark and tag -->
+  <text x="128" y="176" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="84" font-weight="800" letter-spacing="-2">specbreak</text>
+  <rect x="598" y="124" width="118" height="42" rx="8" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="657" y="152" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" font-weight="700">v0.1.0</text>
+
+  <!-- Tagline -->
+  <text x="128" y="256" fill="#38bdf8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="700">Every spec has a price.</text>
+  <text x="128" y="314" fill="#cbd5e1" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="26" font-weight="400">Jailbreak formal specs with rival Lean 4 proofs in Rust and Python.</text>
+  <text x="128" y="354" fill="#94a3b8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="400">Verified against pinned google/anneal (anneal-v0.2.0-alpha.17) + concrete witness.</text>
+
+  <!-- Broken badge pill -->
+  <g transform="translate(128, 412)">
+    <rect x="0" y="0" width="152" height="52" rx="8" fill="#475569"/>
+    <rect x="142" y="0" width="234" height="52" rx="8" fill="#e05d44"/>
+    <rect x="142" y="0" width="16" height="52" fill="#e05d44"/>
+    <text x="74" y="34" text-anchor="middle" fill="#ffffff" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="21" font-weight="600">specbreak</text>
+    <text x="260" y="34" text-anchor="middle" fill="#ffffff" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="21" font-weight="700">broken at $3.12</text>
+  </g>
+
+  <!-- Unbroken badge pill -->
+  <g transform="translate(540, 412)">
+    <rect x="0" y="0" width="152" height="52" rx="8" fill="#475569"/>
+    <rect x="142" y="0" width="246" height="52" rx="8" fill="#2ea44f"/>
+    <rect x="142" y="0" width="16" height="52" fill="#2ea44f"/>
+    <text x="74" y="34" text-anchor="middle" fill="#ffffff" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="21" font-weight="600">specbreak</text>
+    <text x="265" y="34" text-anchor="middle" fill="#ffffff" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="21" font-weight="700">unbroken to $50</text>
+  </g>
+
+  <!-- Footer -->
+  <line x1="128" y1="504" x2="1152" y2="504" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="128" y="544" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18">github.com/david-engelmann/specbreak</text>
+  <text x="1152" y="544" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18">8/8 weak broken, 2/2 controls unbroken | MIT / Apache-2.0</text>
+</svg>

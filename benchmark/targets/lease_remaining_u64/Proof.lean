@@ -109,7 +109,6 @@ private theorem totalCorrectness : Spec.leaseRemainingWeak Captured.program := b
       exact .tail (.tail (.tail (.tail (.tail (.tail (.refl _) ⟨0, rfl, rfl⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, hS2⟩) ⟨0, rfl, rfl⟩) ⟨0, rfl, hS4⟩) ⟨0, rfl, hS5t⟩
     have hSub : evalBinOp .sub v1 v2 = .ok vr := by
       rw [evalBinOp_sub_eq, decodeScalar_unsigned_of_lt h1M, decodeScalar_unsigned_of_lt h2M, int_ofNat_sub_of_le hLe]
-      rfl
     have hW6 : writePlace [.immediate none, .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate none, .dead]
         entryMemory 6 (.int .i64 false) v1 =
         .ok ([.immediate none, .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate (some v1), .dead], entryMemory) :=
@@ -139,12 +138,16 @@ private theorem totalCorrectness : Spec.leaseRemainingWeak Captured.program := b
     have hB1_6 : evalStep (entryProgForBody Captured.program 0) 0
         { frames := [{ defId := 0, blockIdx := 1, stmtIdx := 6, locals := [.immediate none, .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate (some v1), .immediate (some v2)] }], callerMem := ⟨[]⟩, mem := entryMemory } =
         .step { frames := [{ defId := 0, blockIdx := 1, stmtIdx := 7, locals := [.immediate (some vr), .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate none, .immediate none] }], callerMem := ⟨[]⟩, mem := entryMemory } := by
-      change (match evalBinOp .sub v1 v2 with
+      change (match (match evalBinOp .sub v1 v2 with
+        | .error k => Except.error k
+        | .ok res => Except.ok (res, [.immediate none, .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate none, .immediate none], entryMemory)) with
         | .error k => StepResult.fault k
-        | .ok res => match writePlace [.immediate none, .immediate (some v1), .immediate (some v2), .immediate none, .dead, .dead, .immediate none, .immediate none] entryMemory 0 (.int .i64 false) res with
+        | .ok (val, ls1, m1) => match writePlace ls1 m1 0 (.int .i64 false) val with
           | .error k => StepResult.fault k
           | .ok (ls, m) => StepResult.step ({ frames := [{ defId := 0, blockIdx := 1, stmtIdx := 7, locals := ls }], callerMem := ⟨[]⟩, mem := m } : State)) = _
-      rw [hSub, hW0]
+      rw [hSub]
+      dsimp only
+      rw [hW0]
     have hPost : Reaches (entryProgForBody Captured.program 0)
         { frames := [{ defId := 0, blockIdx := 0, stmtIdx := 6, locals := [.immediate none, .immediate (some v1), .immediate (some v2), .immediate (some (.bool true)), .immediate none, .immediate none, .dead, .dead] }], callerMem := ⟨[]⟩, mem := entryMemory }
         { frames := [{ defId := 0, blockIdx := 3, stmtIdx := 1, locals := [.immediate (some vr), .immediate (some v1), .immediate (some v2), .dead, .dead, .dead, .dead, .dead] }], callerMem := ⟨[]⟩, mem := entryMemory } :=

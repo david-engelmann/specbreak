@@ -29,8 +29,8 @@ private theorem totalCorrectness : Spec.maxWeak Captured.program := by
   let r : BitVec 128 := BitVec.ofNat 128 255
   have hr : truncateBits .i8 r = r := rfl
   refine ⟨r, hr, (by have haLt : a.toNat < 256 := by rw [← h1, toNat_truncateBits .i8 a]; exact Nat.mod_lt _ (by decide)
-      exact Nat.le_of_lt_succ haLt), (by have hbLt : b.toNat < 256 := by rw [← h2, toNat_truncateBits .i8 b]; exact Nat.mod_lt _ (by decide)
-      exact Nat.le_of_lt_succ hbLt), ?_⟩
+      change a.toNat ≤ 255; exact Nat.le_of_lt_succ haLt), (by have hbLt : b.toNat < 256 := by rw [← h2, toNat_truncateBits .i8 b]; exact Nat.mod_lt _ (by decide)
+      change b.toNat ≤ 255; exact Nat.le_of_lt_succ hbLt), ?_⟩
   let v1 : Val := .scalar ⟨.i8, false, a⟩
   let v2 : Val := .scalar ⟨.i8, false, b⟩
   have hC1 : checkVal v1 (.int .i8 false) = true := checkVal_int_iff.mpr ⟨a, rfl, h1⟩

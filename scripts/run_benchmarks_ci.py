@@ -93,7 +93,10 @@ def run_bench(
 
     receipt = json.loads((out_dir / "receipt.json").read_text(encoding="utf-8"))
     if receipt["verdict"] != expected_verdict:
-        raise RuntimeError(f"expected verdict {expected_verdict}, got {receipt['verdict']}")
+        raise RuntimeError(
+            f"expected verdict {expected_verdict}, got {receipt['verdict']}; "
+            f"diagnostics={receipt.get('diagnostics')}"
+        )
 
     # Verify untainted anneal receipts
     for seat in ("spec", "rival"):

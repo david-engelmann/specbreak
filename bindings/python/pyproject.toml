@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "specbreak"
-version = "0.1.0"
+version = "0.1.1"
 description = "A jailbreak for formal specifications: pay a rival model to ship a wrong Rust program with a genuine kernel-checked proof, and price the break."
 readme = "../../README.md"
 requires-python = ">=3.9"

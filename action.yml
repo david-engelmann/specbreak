@@ -24,7 +24,7 @@ inputs:
   specbreak-version:
     description: "specbreak CLI version to install if not already in PATH"
     required: false
-    default: "0.1.0"
+    default: "0.1.1"
 
 outputs:
   verdict:

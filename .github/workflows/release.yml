@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             targets: "x86_64-unknown-linux-musl"
             rust_targets: "x86_64-unknown-linux-musl"
             artifact_name: "cli-x86_64-unknown-linux-musl"
@@ -65,7 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             manylinux: "2_28"
             args: "--release --out ../../wheels-out"
           - os: ubuntu-24.04-arm
@@ -101,7 +101,7 @@ jobs:
           path: wheels-out/*.whl
 
   sdist:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
@@ -115,7 +115,7 @@ jobs:
           path: wheels-out/*.tar.gz
 
   judge-image:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
@@ -146,7 +146,7 @@ jobs:
 
   publish-github-release:
     needs: [cli-archives, wheels, sdist, judge-image]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -179,14 +179,19 @@ jobs:
   publish-pypi:
     needs: [wheels, sdist]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: pypi
       url: https://pypi.org/p/specbreak
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: wheels-*
           path: all-wheels
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: all-wheels/sdist
       - name: Collect wheels and sdist
         run: |
           mkdir -p pypi-dist
@@ -199,7 +204,7 @@ jobs:
   publish-crates:
     needs: [cli-archives]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

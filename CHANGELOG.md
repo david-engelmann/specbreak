@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.1 (2026-12-10)
+
+Release automation and packaging hardening:
+- Pin Linux release jobs in `.github/workflows/release.yml` to `ubuntu-24.04` LTS for reliable `musl-tools` installation.
+- Filter `publish-pypi` artifact downloads to `wheels-*` and `sdist` (matching `publish-github-release`) before PyPI OIDC Trusted Publishing.
+- End-to-end automated OIDC release across crates.io, PyPI, GitHub Releases (SHA256SUMS + SLSA attestations), and GHCR.
+
 ## v0.1.0 (2026-12-10)
 
 Initial public release of `specbreak`:

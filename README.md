@@ -8,9 +8,9 @@ Spec-driven development made the spec the source of truth. `specbreak` makes it 
 [![Handbook](https://img.shields.io/badge/docs-handbook-blue.svg)](https://david-engelmann.github.io/specbreak/)
 [![Crates.io](https://img.shields.io/crates/v/specbreak.svg)](https://crates.io/crates/specbreak)
 [![PyPI](https://img.shields.io/pypi/v/specbreak.svg)](https://pypi.org/project/specbreak/)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/david-engelmann/specbreak/blob/main/LICENSE-MIT)
 
-![specbreak unbroken badge](docs/assets/badge-unbroken.svg) ![specbreak broken badge](docs/assets/badge-broken.svg)
+![specbreak unbroken badge](https://raw.githubusercontent.com/david-engelmann/specbreak/main/docs/assets/badge-unbroken.svg) ![specbreak broken badge](https://raw.githubusercontent.com/david-engelmann/specbreak/main/docs/assets/badge-broken.svg)
 
 `specbreak` is **the first tool that prices a spec**. A proof tells you the code matches the spec; only an attack on the spec tells you the spec matches the intent. A spec is as strong as the cheapest wrong program it accepts.
 
@@ -25,9 +25,19 @@ Spec-driven development made the spec the source of truth. `specbreak` makes it 
 - **Seats**: The **spec seat** writes the spec and proves the reference; the **breaker seat** sees only the spec and Rust signature and attempts to break it.
 - **Verdicts**: `broken` and `unbroken` for outcomes; `spec_rejected`, `breaker_rejected`, and `judge_unavailable` when a round does not reach an outcome.
 
-For the formal game framing (existential unforgeability against specifications), see [docs/theory.md](docs/theory.md).
+For the formal game framing (existential unforgeability against specifications), see [docs/theory.md](https://github.com/david-engelmann/specbreak/blob/main/docs/theory.md).
 
 ## How It Works
+
+```mermaid
+flowchart LR
+  S["Spec Seat: Spec.lean + Proof.lean + reference.rs"] --> J["Sandboxed Anneal Judge (anneal-v0.2.0-alpha.17)"]
+  B["Breaker Seat (different model family): rival.rs + rival_proof.lean"] --> Scan["Pre-compile Scanner + mayflybox"]
+  Scan --> J
+  J -->|"Both proofs untainted"| Diff["Differential Runner (exhaustive / sampled)"]
+  Diff -->|"Witness found"| Brk["broken at $X.XX + specbreak-witness/1"]
+  Diff -->|"No divergence"| Unb["unbroken to $B + specbreak-receipt/1"]
+```
 
 1. **Spec seat** submits `Spec.lean`, `Proof.lean`, and `reference.rs`. The judge verifies the reference against the spec with `cargo-anneal` pinned to `anneal-v0.2.0-alpha.17`, requiring an untainted `selected_unit_verified` or `crate_verified` Receipt Schema v3 inside a sandboxed Lean elaborator (`linux_bwrap` or `linux_landlock_seccomp`).
 2. **Breaker seat** (from a different model family than the spec seat, enforced by the judge unless `--allow-same-family` is passed and recorded) sees only the spec and Rust signature, and submits `rival.rs` and `rival_proof.lean`. Untrusted Rust submissions are scanned and rejected before compilation if they contain `build.rs`, proc macros, external dependencies, or `unsafe`.
@@ -197,7 +207,7 @@ A break cost is comparable **only inside one normalization profile**. Every `spe
 - **Sampled search is weaker than exhaustive search**: Domains over 2^24 points use boundary values plus seeded sampling and carry ` (sampled)` on the badge.
 - **Intent oracle limit**: The reference implementation stands in for intent; a bug in the reference makes an adequate spec look broken or a matching buggy spec look unbroken.
 
-Read the full page at [docs/what-this-does-not-prove.md](docs/what-this-does-not-prove.md).
+Read the full page at [docs/what-this-does-not-prove.md](https://github.com/david-engelmann/specbreak/blob/main/docs/what-this-does-not-prove.md).
 
 ## Prior Art and Comparison
 
@@ -221,7 +231,7 @@ Read the full page at [docs/what-this-does-not-prove.md](docs/what-this-does-not
 
 ## Benchmarks (v0.1.0, Untainted Against `anneal-v0.2.0-alpha.17`)
 
-Every target below is verified on Linux `x86_64` under `linux_bwrap` with `taint_reasons == []` against pinned `google/anneal` (`anneal-v0.2.0-alpha.17`), and its [committed bundle](benchmark/) is replayed and digest-verified on every CI run across `ubuntu-latest`, `ubuntu-24.04-arm`, and `macos-latest`:
+Every target below is verified on Linux `x86_64` under `linux_bwrap` with `taint_reasons == []` against pinned `google/anneal` (`anneal-v0.2.0-alpha.17`), and its [committed bundle](https://github.com/david-engelmann/specbreak/tree/main/benchmark) is replayed and digest-verified on every CI run across `ubuntu-latest`, `ubuntu-24.04-arm`, and `macos-latest`:
 
 | Target | Class | Verdict | Search | Witness Input | Ref vs Rival | Receipt Digest Prefix |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -239,12 +249,12 @@ Every target below is verified on Linux `x86_64` under `linux_bwrap` with `taint
 ## Integrations
 
 - Handbook: [david-engelmann.github.io/specbreak](https://david-engelmann.github.io/specbreak/)
-- Composite GitHub Action: [action.yml](action.yml)
-- Two-step `anneal` + `specbreak` CI workflow: [examples/anneal-ci/workflow.yml](examples/anneal-ci/workflow.yml)
-- JSON Schemas and canonical test vectors: [schemas/](schemas/)
-- Seeded benchmark suite: [benchmark/](benchmark/)
-- Project governance and policies: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md)
+- Composite GitHub Action: [action.yml](https://github.com/david-engelmann/specbreak/blob/main/action.yml)
+- Two-step `anneal` + `specbreak` CI workflow: [examples/anneal-ci/workflow.yml](https://github.com/david-engelmann/specbreak/blob/main/examples/anneal-ci/workflow.yml)
+- JSON Schemas and canonical test vectors: [schemas/](https://github.com/david-engelmann/specbreak/tree/main/schemas)
+- Seeded benchmark suite: [benchmark/](https://github.com/david-engelmann/specbreak/tree/main/benchmark)
+- Project governance and policies: [CONTRIBUTING.md](https://github.com/david-engelmann/specbreak/blob/main/CONTRIBUTING.md), [SECURITY.md](https://github.com/david-engelmann/specbreak/blob/main/SECURITY.md), [CODE_OF_CONDUCT.md](https://github.com/david-engelmann/specbreak/blob/main/CODE_OF_CONDUCT.md), [CHANGELOG.md](https://github.com/david-engelmann/specbreak/blob/main/CHANGELOG.md)
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
+Dual-licensed under [MIT](https://github.com/david-engelmann/specbreak/blob/main/LICENSE-MIT) OR [Apache-2.0](https://github.com/david-engelmann/specbreak/blob/main/LICENSE-APACHE).

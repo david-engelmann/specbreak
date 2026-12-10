@@ -1,3 +1,46 @@
+//! **Every spec has a price.**
+//!
+//! `specbreak` is a jailbreak for formal specifications: a rival model from a
+//! different model family is paid to ship a wrong Rust implementation that still
+//! carries a genuine, kernel-checked Lean 4 proof under pinned `google/anneal`
+//! (`anneal-v0.2.0-alpha.17`).
+//!
+//! - If the rival succeeds, `specbreak` reports `broken at $X.XX` along with the
+//!   concrete witness input on which the rival and reference disagree.
+//! - If the rival fails within the configured budget and search space, `specbreak`
+//!   reports `unbroken to $B` (with ` (sampled)` for non-exhaustive searches).
+//!
+//! ## Example
+//!
+//! ```rust
+//! use specbreak::badge::{build_badge_info, render_svg};
+//! use specbreak::diff::{run_differential, DiffConfig};
+//! use specbreak::protocol::{sha256_bytes, ParamSpec, ScalarType, Signature, TargetSpec, Verdict};
+//!
+//! let target = TargetSpec {
+//!     crate_name: "clamp_demo".into(),
+//!     function: "clamp".into(),
+//!     domain_predicate: "lo <= hi".into(),
+//!     domain_predicate_sha256: sha256_bytes(b"lo <= hi"),
+//!     signature: Signature {
+//!         params: vec![
+//!             ParamSpec { name: "x".into(), ty: ScalarType::U8 },
+//!             ParamSpec { name: "lo".into(), ty: ScalarType::U8 },
+//!             ParamSpec { name: "hi".into(), ty: ScalarType::U8 },
+//!         ],
+//!         return_ty: ScalarType::U8,
+//!     },
+//! };
+//! let reference = "pub fn clamp(x: u8, lo: u8, hi: u8) -> u8 { if x < lo { lo } else if x > hi { hi } else { x } }";
+//! let rival = "pub fn clamp(_x: u8, lo: u8, _hi: u8) -> u8 { lo }";
+//!
+//! let out = run_differential(&target, reference, rival, &DiffConfig::default()).unwrap();
+//! assert!(out.diverged);
+//! let badge = build_badge_info(Verdict::Broken, out.search.mode, 3.12);
+//! let svg = render_svg(&badge);
+//! assert!(svg.contains("broken at $3.12"));
+//! ```
+
 pub mod badge;
 pub mod bench;
 pub mod diff;

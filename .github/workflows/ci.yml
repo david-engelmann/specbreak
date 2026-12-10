@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: Swatinem/rust-cache@v2
+      - name: Hygiene check (no em/en dashes, no secrets)
+        run: python3 scripts/check_hygiene.py
+      - name: Format check
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --workspace --exclude specbreak-python --all-targets -- -D warnings
+      - name: Install cargo-deny and check
+        uses: EmbarkStudios/cargo-deny-action@v2
+      - name: Build mdBook handbook
+        run: |
+          cargo install --locked mdbook --version 0.4.40
+          mdbook build book
+
+  schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate schemas and independent emitter round-trip
+        run: |
+          python3 -m pip install --upgrade pip jsonschema
+          python3 tests/independent_emitter.py
+
+  rust-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: ubuntu-24.04-arm
+          - os: macos-14
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Rust unit and doc tests
+        run: |
+          cargo test --workspace --exclude specbreak-python
+          cargo test --doc -p specbreak
+      - name: Replay and verify all committed benchmark bundles
+        run: |
+          cargo build --bin specbreak
+          for dir in benchmark/targets/*; do
+            if [ -d "$dir/committed_bundle" ]; then
+              ./target/debug/specbreak verify "$dir/committed_bundle" --format json
+              ./target/debug/specbreak replay "$dir/committed_bundle" --format json
+            fi
+          done
+
+  anneal-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install bubblewrap and pinned cargo-anneal (anneal-v0.2.0-alpha.17)
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends bubblewrap zstd
+          cargo install --locked cargo-anneal --version 0.2.0-alpha.17
+          curl -fsSL -o /tmp/anneal-toolchain.tar.zst \
+            https://github.com/google/anneal/releases/download/anneal-toolchain-463c29e117db-2bde6c507895aa84/anneal-toolchain-linux-x86_64.tar.zst
+          echo "2bde6c507895aa840b51a90936f3ddf821e018bc2949cd261478ae0e62ea47ce  /tmp/anneal-toolchain.tar.zst" | sha256sum -c -
+          mkdir -p /tmp/anneal-cache
+          XDG_CACHE_HOME=/tmp/anneal-cache cargo-anneal anneal setup --local-archive /tmp/anneal-toolchain.tar.zst
+      - name: Build specbreak and run 8 weak + 2 control benchmarks against alpha.17
+        env:
+          SPECBREAK_ANNEAL_CACHE: /tmp/anneal-cache
+        run: |
+          cargo build --bin specbreak
+          python3 scripts/run_benchmarks_ci.py --bin ./target/debug/specbreak --judge local --commit-bundles
+      - name: Upload untainted benchmark bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-committed-bundles
+          path: benchmark/targets/*/committed_bundle
+          if-no-files-found: error
+      - name: Smoke-test native linux/amd64 Docker judge image
+        run: |
+          docker build -f docker/judge.Dockerfile -t specbreak-judge:ci .
+          set +e
+          ./target/debug/specbreak run benchmark/targets/clamp_u8/specbreak.toml --judge docker --docker-image specbreak-judge:ci --out /tmp/docker-smoke --format json
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          ./target/debug/specbreak verify /tmp/docker-smoke --format json
+
+  python-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: ""
+          - os: ubuntu-24.04-arm
+            target: ""
+          - os: macos-14
+            target: aarch64-apple-darwin
+          - os: macos-14
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel with maturin and run tests
+        run: |
+          python3 -m pip install --upgrade pip maturin mypy
+          if [ -n "${{ matrix.target }}" ]; then
+            maturin build --manifest-path bindings/python/Cargo.toml --target "${{ matrix.target }}" --out dist
+          else
+            maturin build --manifest-path bindings/python/Cargo.toml --out dist
+          fi
+          if [ "${{ matrix.target }}" = "x86_64-apple-darwin" ]; then
+            echo "Cross-compiled x86_64 macOS wheel verified at build time"
+            exit 0
+          fi
+          python3 -m pip install dist/*.whl
+          python3 -m unittest discover -s bindings/python/tests -v
+          mypy --strict bindings/python/python/specbreak bindings/python/tests examples/python_quickstart.py
+          tmpdir=$(mktemp -d)
+          cp examples/python_quickstart.py "$tmpdir/qs.py"
+          (cd "$tmpdir" && python3 qs.py)
+
+  rust-quickstart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run README Rust quickstart in empty directory
+        run: |
+          python3 scripts/test_rust_quickstart.py --repo "${{ github.workspace }}"

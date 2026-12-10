@@ -1,0 +1,36 @@
+name: anneal-then-specbreak
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify-and-break:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned cargo-anneal (anneal-v0.2.0-alpha.17)
+        run: |
+          cargo install --locked cargo-anneal --version 0.2.0-alpha.17
+          curl -fsSL -o /tmp/anneal-toolchain.tar.zst \
+            https://github.com/google/anneal/releases/download/anneal-toolchain-463c29e117db-2bde6c507895aa84/anneal-toolchain-linux-x86_64.tar.zst
+          echo "2bde6c507895aa840b51a90936f3ddf821e018bc2949cd261478ae0e62ea47ce  /tmp/anneal-toolchain.tar.zst" | sha256sum -c -
+          mkdir -p /tmp/anneal-cache
+          XDG_CACHE_HOME=/tmp/anneal-cache cargo-anneal anneal setup --local-archive /tmp/anneal-toolchain.tar.zst
+
+      - name: Step 1 - Verify code against spec with anneal
+        run: |
+          XDG_CACHE_HOME=/tmp/anneal-cache cargo-anneal anneal verify \
+            --request request.json \
+            --receipt-out anneal-receipt.json \
+            --format json
+
+      - name: Step 2 - Attack spec with specbreak
+        uses: david-engelmann/specbreak@v0.1.0
+        with:
+          manifest: specbreak.toml
+          judge: local
+          profile: sb-2026-12-a
+          out-dir: specbreak-out

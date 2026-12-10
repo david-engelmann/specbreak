@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specbreak.dev/schemas/specbreak-judge/1",
+  "title": "specbreak-judge/1",
+  "description": "JSON request and response wire protocol spoken over stdin and stdout by specbreak judge backends.",
+  "oneOf": [
+    {
+      "title": "JudgeRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crate_name",
+        "function",
+        "kind",
+        "proof_lean",
+        "rust_source",
+        "schema",
+        "spec_lean",
+        "timeout_secs"
+      ],
+      "properties": {
+        "schema": { "const": "specbreak-judge/1" },
+        "kind": { "type": "string", "enum": ["verify_spec", "verify_rival"] },
+        "crate_name": { "type": "string", "minLength": 1 },
+        "function": { "type": "string", "minLength": 1 },
+        "rust_source": { "type": "string", "minLength": 1 },
+        "spec_lean": { "type": "string", "minLength": 1 },
+        "proof_lean": { "type": "string", "minLength": 1 },
+        "timeout_secs": { "type": "integer", "minimum": 1 }
+      }
+    },
+    {
+      "title": "JudgeResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anneal_receipt",
+        "anneal_receipt_sha256",
+        "diagnostics",
+        "judge_image_digest",
+        "ok",
+        "schema",
+        "status",
+        "subset_rejected"
+      ],
+      "properties": {
+        "schema": { "const": "specbreak-judge/1" },
+        "ok": { "type": "boolean" },
+        "status": { "type": "string", "minLength": 1 },
+        "anneal_receipt": { "type": ["object", "null"] },
+        "anneal_receipt_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "subset_rejected": { "type": "boolean" },
+        "diagnostics": { "type": "array", "items": { "type": "string" } },
+        "judge_image_digest": { "type": ["string", "null"] }
+      }
+    }
+  ]
+}

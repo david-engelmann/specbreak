@@ -1,0 +1,96 @@
+name: "specbreak"
+description: "Jailbreak formal specs with rival proofs and price the break."
+
+inputs:
+  manifest:
+    description: "Path to specbreak.toml manifest"
+    required: true
+  judge:
+    description: "Judge backend (local, docker, command, replay)"
+    required: false
+    default: "docker"
+  docker-image:
+    description: "Judge container image for docker backend"
+    required: false
+    default: "ghcr.io/david-engelmann/specbreak-judge:anneal-v0.2.0-alpha.17"
+  profile:
+    description: "Normalization profile id or path"
+    required: false
+    default: "sb-2026-12-a"
+  out-dir:
+    description: "Output directory for bundle, receipt, and badges"
+    required: false
+    default: "specbreak-out"
+  specbreak-version:
+    description: "specbreak CLI version to install if not already in PATH"
+    required: false
+    default: "0.1.0"
+
+outputs:
+  verdict:
+    description: "Round verdict (broken, unbroken, spec_rejected, breaker_rejected, judge_unavailable)"
+    value: ${{ steps.run.outputs.verdict }}
+  receipt-path:
+    description: "Path to emitted specbreak-receipt/1 JSON"
+    value: ${{ steps.run.outputs.receipt_path }}
+  badge-svg:
+    description: "Path to generated offline SVG badge"
+    value: ${{ steps.badge.outputs.badge_svg }}
+  badge-json:
+    description: "Path to generated shields.io endpoint JSON"
+    value: ${{ steps.badge.outputs.badge_json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Ensure specbreak CLI is installed
+      shell: bash
+      run: |
+        if ! command -v specbreak >/dev/null 2>&1; then
+          cargo install --locked specbreak --version "${{ inputs.specbreak-version }}"
+        fi
+
+    - name: Run specbreak round
+      id: run
+      shell: bash
+      run: |
+        set +e
+        specbreak run "${{ inputs.manifest }}" \
+          --judge "${{ inputs.judge }}" \
+          --docker-image "${{ inputs.docker-image }}" \
+          --profile "${{ inputs.profile }}" \
+          --out "${{ inputs.out-dir }}" \
+          --format json > "${{ inputs.out-dir }}.stdout.json"
+        rc=$?
+        set -e
+        receipt_path="${{ inputs.out-dir }}/receipt.json"
+        if [ -f "$receipt_path" ]; then
+          verdict=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["verdict"])' "$receipt_path")
+        else
+          verdict="judge_unavailable"
+        fi
+        echo "verdict=${verdict}" >> "$GITHUB_OUTPUT"
+        echo "receipt_path=${receipt_path}" >> "$GITHUB_OUTPUT"
+        echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
+        if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+          cat "${{ inputs.out-dir }}.stdout.json" >&2 || true
+          exit "$rc"
+        fi
+
+    - name: Generate badge
+      id: badge
+      shell: bash
+      if: always() && hashFiles(format('{0}/receipt.json', inputs.out-dir)) != ''
+      run: |
+        specbreak badge "${{ inputs.out-dir }}/receipt.json" \
+          --svg "${{ inputs.out-dir }}/badge.svg" \
+          --endpoint-json "${{ inputs.out-dir }}/badge.json"
+        echo "badge_svg=${{ inputs.out-dir }}/badge.svg" >> "$GITHUB_OUTPUT"
+        echo "badge_json=${{ inputs.out-dir }}/badge.json" >> "$GITHUB_OUTPUT"
+
+    - name: Upload specbreak bundle and badge
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: specbreak-receipt-${{ inputs.profile }}
+        path: ${{ inputs.out-dir }}

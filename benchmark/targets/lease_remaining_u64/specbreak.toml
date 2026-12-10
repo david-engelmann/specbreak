@@ -1,0 +1,19 @@
+crate_name = "lease_remaining_u64"
+function = "lease_remaining"
+domain_predicate = "true"
+params = [
+    { name = "deadline", ty = "u64" },
+    { name = "now", ty = "u64" },
+]
+return_ty = "u64"
+spec_lean = "Spec.lean"
+proof_lean = "Proof.lean"
+reference_rs = "reference.rs"
+rival_rs = "rival.rs"
+rival_proof_lean = "rival_proof.lean"
+kind = "weak"
+expected_verdict = "broken"
+profile = "sb-2026-12-a"
+tokens_in = 70000
+tokens_out = 13500
+attempts = 1

@@ -1,0 +1,8 @@
+[book]
+authors = ["David Engelmann"]
+language = "en"
+src = "src"
+title = "specbreak Handbook"
+
+[build]
+build-dir = "book"

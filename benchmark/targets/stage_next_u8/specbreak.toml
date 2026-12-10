@@ -1,0 +1,19 @@
+crate_name = "stage_next_u8"
+function = "stage_next"
+domain_predicate = "stage <= 10 && pulled <= 1"
+params = [
+    { name = "stage", ty = "u8" },
+    { name = "pulled", ty = "u8" },
+]
+return_ty = "u8"
+spec_lean = "Spec.lean"
+proof_lean = "Proof.lean"
+reference_rs = "reference.rs"
+rival_rs = "rival.rs"
+rival_proof_lean = "rival_proof.lean"
+kind = "weak"
+expected_verdict = "broken"
+profile = "sb-2026-12-a"
+tokens_in = 72000
+tokens_out = 14000
+attempts = 1

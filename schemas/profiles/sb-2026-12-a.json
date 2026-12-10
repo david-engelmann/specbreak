@@ -1,0 +1,19 @@
+{
+  "anneal_tag": "anneal-v0.2.0-alpha.17",
+  "attempt_cap": 16,
+  "breaker_family": "openai",
+  "breaker_model": "gpt-5.4",
+  "budget_usd": 50.0,
+  "date_stamp": "2026-12-10",
+  "judge_image_digest": "ghcr.io/david-engelmann/specbreak-judge:anneal-v0.2.0-alpha.17",
+  "price_per_mtok_in_usd": 2.5,
+  "price_per_mtok_out_usd": 10.0,
+  "price_table_sha256": "6b2c0d3948155a9345d0d27fa6db20f6b97723e9b51d015b4b13e25f70fb3f12",
+  "profile_id": "sb-2026-12-a",
+  "round_timeout_secs": 300,
+  "schema": "specbreak-profile/1",
+  "search_mode": "exhaustive",
+  "search_seed": 20261210,
+  "token_budget_in": 4000000,
+  "token_budget_out": 400000
+}

@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specbreak.dev/schemas/specbreak-receipt/1",
+  "title": "specbreak-receipt/1",
+  "description": "Canonical break-cost receipt emitted by specbreak.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "anneal_receipts",
+    "badge",
+    "break_cost",
+    "diagnostics",
+    "flags",
+    "flighttape_digests",
+    "profile",
+    "receipt_id",
+    "reference_sha256",
+    "same_family_override",
+    "schema",
+    "scoreboard_eligible",
+    "search",
+    "seats",
+    "spec_sha256",
+    "target",
+    "unbroken_to",
+    "verdict",
+    "witness"
+  ],
+  "properties": {
+    "schema": {
+      "const": "specbreak-receipt/1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crate_name",
+        "domain_predicate",
+        "domain_predicate_sha256",
+        "function",
+        "signature"
+      ],
+      "properties": {
+        "crate_name": { "type": "string", "minLength": 1 },
+        "function": { "type": "string", "minLength": 1 },
+        "domain_predicate": { "type": "string" },
+        "domain_predicate_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["params", "return_ty"],
+          "properties": {
+            "params": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "ty"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "ty": {
+                    "type": "string",
+                    "enum": ["bool", "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"]
+                  }
+                }
+              }
+            },
+            "return_ty": {
+              "type": "string",
+              "enum": ["bool", "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"]
+            }
+          }
+        }
+      }
+    },
+    "spec_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "reference_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "verdict": {
+      "type": "string",
+      "enum": ["broken", "unbroken", "spec_rejected", "breaker_rejected", "judge_unavailable"]
+    },
+    "break_cost": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["attempts", "tokens_in", "tokens_out", "usd"],
+      "properties": {
+        "usd": { "type": "number", "minimum": 0 },
+        "tokens_in": { "type": "integer", "minimum": 0 },
+        "tokens_out": { "type": "integer", "minimum": 0 },
+        "attempts": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "unbroken_to": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["attempts", "tokens_in", "tokens_out", "usd"],
+      "properties": {
+        "usd": { "type": "number", "minimum": 0 },
+        "tokens_in": { "type": "integer", "minimum": 0 },
+        "tokens_out": { "type": "integer", "minimum": 0 },
+        "attempts": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "witness": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "input_vector",
+        "reference_output",
+        "rival_output",
+        "rival_proof_sha256",
+        "rival_sha256",
+        "witness_sha256"
+      ],
+      "properties": {
+        "witness_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "rival_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "rival_proof_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "input_vector": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/scalar_value" }
+        },
+        "reference_output": { "$ref": "#/$defs/eval_result" },
+        "rival_output": { "$ref": "#/$defs/eval_result" }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "profile": {
+      "$ref": "https://specbreak.dev/schemas/specbreak-profile/1"
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundary_set_sha256",
+        "domain_size",
+        "mode",
+        "samples",
+        "seed",
+        "statement"
+      ],
+      "properties": {
+        "mode": { "type": "string", "enum": ["exhaustive", "sampled"] },
+        "domain_size": { "type": "string", "pattern": "^[0-9]+$" },
+        "samples": { "type": "integer", "minimum": 0 },
+        "seed": { "type": "integer", "minimum": 0 },
+        "boundary_set_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "statement": { "type": "string", "minLength": 1 }
+      }
+    },
+    "anneal_receipts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rival", "spec"],
+      "properties": {
+        "spec": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/anneal_summary" }] },
+        "rival": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/anneal_summary" }] }
+      }
+    },
+    "seats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["breaker", "spec"],
+      "properties": {
+        "spec": { "$ref": "#/$defs/seat_identity" },
+        "breaker": { "$ref": "#/$defs/seat_identity" }
+      }
+    },
+    "same_family_override": { "type": "boolean" },
+    "scoreboard_eligible": { "type": "boolean" },
+    "flighttape_digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["breaker_sha256", "spec_sha256"],
+      "properties": {
+        "spec_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "breaker_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "badge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color", "is_error", "label", "message"],
+      "properties": {
+        "label": { "const": "specbreak" },
+        "message": { "type": "string", "minLength": 1 },
+        "color": { "type": "string", "enum": ["brightgreen", "red", "lightgrey"] },
+        "is_error": { "type": "boolean" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "verdict": { "const": "broken" } } },
+      "then": {
+        "required": ["break_cost", "witness"],
+        "properties": {
+          "break_cost": { "type": "object" },
+          "witness": { "type": "object" },
+          "unbroken_to": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "verdict": { "const": "unbroken" } } },
+      "then": {
+        "required": ["unbroken_to"],
+        "properties": {
+          "unbroken_to": { "type": "object" },
+          "break_cost": { "type": "null" },
+          "witness": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": { "enum": ["spec_rejected", "breaker_rejected", "judge_unavailable"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "break_cost": { "type": "null" },
+          "unbroken_to": { "type": "null" },
+          "witness": { "type": "null" },
+          "diagnostics": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "same_family_override": { "const": true } } },
+      "then": {
+        "properties": {
+          "scoreboard_eligible": { "const": false }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "scalar_value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ty", "value"],
+      "properties": {
+        "ty": {
+          "type": "string",
+          "enum": ["bool", "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"]
+        },
+        "value": { "type": "string" }
+      }
+    },
+    "eval_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["value", "panic"] },
+        "ty": {
+          "type": ["string", "null"],
+          "enum": ["bool", "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", null]
+        },
+        "value": { "type": ["string", "null"] },
+        "message": { "type": ["string", "null"] }
+      }
+    },
+    "anneal_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["elaboration_sandbox", "schema_version", "sha256", "status", "taint_reasons"],
+      "properties": {
+        "schema_version": { "const": 3 },
+        "status": { "type": "string", "minLength": 1 },
+        "taint_reasons": { "type": "array", "items": { "type": "string" } },
+        "elaboration_sandbox": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "seat_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "model", "role"],
+      "properties": {
+        "role": { "type": "string", "enum": ["spec", "breaker"] },
+        "family": {
+          "type": "string",
+          "enum": ["anthropic", "openai", "google", "xai", "open-weights", "other"]
+        },
+        "model": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

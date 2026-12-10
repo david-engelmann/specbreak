@@ -1,0 +1,191 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  packages: write
+
+jobs:
+  cli-archives:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: specbreak-${{ github.ref_name }}-x86_64-unknown-linux-musl.tar.gz
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            asset: specbreak-${{ github.ref_name }}-aarch64-unknown-linux-musl.tar.gz
+          - os: macos-14
+            target: aarch64-apple-darwin
+            asset: specbreak-${{ github.ref_name }}-aarch64-apple-darwin.tar.gz
+          - os: macos-14
+            target: x86_64-apple-darwin
+            asset: specbreak-${{ github.ref_name }}-x86_64-apple-darwin.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install musl-tools on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build release binaries
+        run: |
+          cargo build --release --locked --target "${{ matrix.target }}" --bin specbreak --bin specbreak-judge
+          mkdir -p staging
+          cp "target/${{ matrix.target }}/release/specbreak" staging/
+          cp "target/${{ matrix.target }}/release/specbreak-judge" staging/
+          cp LICENSE-MIT LICENSE-APACHE README.md staging/
+          mkdir -p release-assets
+          tar -C staging -czf "release-assets/${{ matrix.asset }}" .
+      - name: Smoke test Linux x86_64 archive on Debian 12, Ubuntu 22.04, and RHEL 9
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: |
+          for img in debian:12 ubuntu:22.04 redhat/ubi9; do
+            docker run --rm -v "$PWD/staging:/bin_dir:ro" "$img" /bin_dir/specbreak doctor --format json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.target }}
+          path: release-assets/${{ matrix.asset }}
+
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            args: "--manylinux 2_28 --target x86_64-unknown-linux-gnu"
+          - os: ubuntu-24.04-arm
+            args: "--manylinux 2_28 --target aarch64-unknown-linux-gnu"
+          - os: macos-14
+            args: "--target universal2-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Python wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          command: build
+          args: --release --out ../../wheels-out ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ strategy.job-index }}
+          path: wheels-out/*.whl
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          command: sdist
+          args: --out ../../wheels-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: wheels-out/*.tar.gz
+
+  judge-image:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push specbreak-judge image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/judge.Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/david-engelmann/specbreak-judge:anneal-v0.2.0-alpha.17
+            ghcr.io/david-engelmann/specbreak-judge:${{ github.ref_name }}
+      - name: Attest judge image provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/david-engelmann/specbreak-judge
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+  publish-github-release:
+    needs: [cli-archives, wheels, sdist, judge-image]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-artifacts
+      - name: Collect release assets and compute SHA256SUMS
+        run: |
+          mkdir -p dist-release
+          find all-artifacts -type f \( -name "*.tar.gz" -o -name "*.whl" \) -exec cp {} dist-release/ \;
+          (cd dist-release && sha256sum * > SHA256SUMS.txt)
+      - name: Attest CLI archives and SHA256SUMS
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist-release/*"
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-release/*
+
+  publish-pypi:
+    needs: [wheels, sdist]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/specbreak
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-wheels
+      - name: Collect wheels and sdist
+        run: |
+          mkdir -p pypi-dist
+          find all-wheels -type f \( -name "*.whl" -o -name "*.tar.gz" \) -exec cp {} pypi-dist/ \;
+      - name: Publish to PyPI via Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pypi-dist
+
+  publish-crates:
+    needs: [cli-archives]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - name: Publish specbreak to crates.io via Trusted Publishing
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked -p specbreak

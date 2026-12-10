@@ -1,0 +1,14 @@
+/target
+**/*.rs.bk
+*.pyc
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+book/book/
+.DS_Store
+.env
+.env.*

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specbreak.dev/schemas/specbreak-witness/1",
+  "title": "specbreak-witness/1",
+  "description": "Canonical witness record emitted by specbreak.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "anneal_receipts",
+    "anneal_tag",
+    "budget_used",
+    "digests",
+    "flighttape_digests",
+    "input_vector",
+    "reference_output",
+    "rival_output",
+    "round_id",
+    "schema",
+    "seats",
+    "seed",
+    "verdict"
+  ],
+  "properties": {
+    "schema": {
+      "const": "specbreak-witness/1"
+    },
+    "round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anneal_tag": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["broken", "unbroken", "spec_rejected", "breaker_rejected", "judge_unavailable"]
+    },
+    "anneal_receipts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rival", "spec"],
+      "properties": {
+        "spec": { "oneOf": [{ "type": "null" }, { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/anneal_summary" }] },
+        "rival": { "oneOf": [{ "type": "null" }, { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/anneal_summary" }] }
+      }
+    },
+    "digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_predicate_sha256",
+        "reference_sha256",
+        "rival_proof_sha256",
+        "rival_sha256",
+        "spec_proof_sha256",
+        "spec_sha256"
+      ],
+      "properties": {
+        "spec_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "spec_proof_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "reference_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "rival_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "rival_proof_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "domain_predicate_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "input_vector": {
+      "type": ["array", "null"],
+      "items": { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/scalar_value" }
+    },
+    "reference_output": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/eval_result" }
+      ]
+    },
+    "rival_output": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/eval_result" }
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["breaker", "spec"],
+      "properties": {
+        "spec": { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/seat_identity" },
+        "breaker": { "$ref": "https://specbreak.dev/schemas/specbreak-receipt/1#/$defs/seat_identity" }
+      }
+    },
+    "flighttape_digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["breaker_sha256", "spec_sha256"],
+      "properties": {
+        "spec_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "breaker_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "budget_used": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempts", "tokens_in", "tokens_out", "usd"],
+      "properties": {
+        "usd": { "type": "number", "minimum": 0 },
+        "tokens_in": { "type": "integer", "minimum": 0 },
+        "tokens_out": { "type": "integer", "minimum": 0 },
+        "attempts": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

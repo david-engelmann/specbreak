@@ -1,0 +1,1 @@
+{"crate_name":"clamp_u8","function":"clamp","kind":"verify_spec","proof_lean":"module\nprelude\npublic import Expected\n","rust_source":"pub fn clamp(x: u8, lo: u8, hi: u8) -> u8 { if x < lo { lo } else if x > hi { hi } else { x } }","schema":"specbreak-judge/1","spec_lean":"module\nprelude\npublic import Trusted.MirSemantics\n","timeout_secs":300}

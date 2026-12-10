@@ -124,7 +124,10 @@ public theorem verify : Expected.claim := by
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_, totalCorrectness⟩
   intro defId body hBody
   cases defId with
-  | zero => exact AutoProve.bodyVerified_of_autoVerifyAcyclic hBody rfl rfl
+  | zero =>
+    injection hBody with hEq
+    subst hEq
+    exact AutoProve.bodyVerified_of_autoVerifyAcyclic rfl rfl rfl
   | succ _ => cases hBody
 
 end Proof

@@ -306,12 +306,13 @@ impl JudgeBackend for LocalJudge {
             }),
             Err(errs) => {
                 let mut diagnostics = errs;
-                if let Some(msg) = receipt_val
-                    .pointer("/error/message")
-                    .or_else(|| receipt_val.get("message"))
-                    .and_then(|v| v.as_str())
-                {
-                    diagnostics.push(msg.to_owned());
+                for ptr in ["/error/message", "/message", "/detail", "/hint"] {
+                    if let Some(msg) = receipt_val.pointer(ptr).and_then(|v| v.as_str()) {
+                        let trimmed = msg.trim();
+                        if !trimmed.is_empty() && !diagnostics.iter().any(|d| d == trimmed) {
+                            diagnostics.push(trimmed.to_owned());
+                        }
+                    }
                 }
                 Ok(JudgeResponse {
                     schema: JUDGE_SCHEMA.to_owned(),

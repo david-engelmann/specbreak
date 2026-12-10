@@ -13,6 +13,7 @@ import tempfile
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", default=str(pathlib.Path(__file__).resolve().parent.parent))
+    parser.add_argument("--offline", action="store_true", help="Pass --offline to cargo run")
     args = parser.parse_args()
 
     repo = pathlib.Path(args.repo).resolve()
@@ -40,7 +41,10 @@ def main() -> int:
         if lock_src.is_file():
             (proj / "Cargo.lock").write_bytes(lock_src.read_bytes())
         (proj / "src" / "main.rs").write_text(rust_code, encoding="utf-8")
-        subprocess.run(["cargo", "run", "--offline"], cwd=proj, check=True)
+        cmd = ["cargo", "run"]
+        if args.offline:
+            cmd.append("--offline")
+        subprocess.run(cmd, cwd=proj, check=True)
 
     print("Rust README quickstart passed in empty directory")
     return 0

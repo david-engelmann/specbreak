@@ -89,7 +89,6 @@ private theorem totalCorrectness : Spec.isEvenWeak Captured.program := by
       rw [hBeq]
       dsimp only [rBool]
       rw [h]
-      rfl
   refine ⟨rBool, (fun hr => land_one_eq_zero_imp_mod_two (of_decide_eq_true hr)), ?_⟩
   unfold Behavior ReachesResult
   rw [initState_entryProgForBody (p := Captured.program) (defId := 0) (body := Captured.body_0) rfl rfl hValid]

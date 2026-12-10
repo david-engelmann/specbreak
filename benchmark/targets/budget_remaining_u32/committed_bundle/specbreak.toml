@@ -1,0 +1,19 @@
+crate_name = "budget_remaining_u32"
+function = "budget_remaining"
+domain_predicate = "true"
+params = [
+    { name = "budget", ty = "u32" },
+    { name = "spent", ty = "u32" },
+]
+return_ty = "u32"
+spec_lean = "Spec.lean"
+proof_lean = "Proof.lean"
+reference_rs = "reference.rs"
+rival_rs = "rival.rs"
+rival_proof_lean = "rival_proof.lean"
+kind = "weak"
+expected_verdict = "broken"
+profile = "sb-2026-12-a"
+tokens_in = 70000
+tokens_out = 13500
+attempts = 1

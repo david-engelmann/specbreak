@@ -1,0 +1,20 @@
+crate_name = "clamp_u8"
+function = "clamp"
+domain_predicate = "lo <= hi"
+params = [
+    { name = "x", ty = "u8" },
+    { name = "lo", ty = "u8" },
+    { name = "hi", ty = "u8" },
+]
+return_ty = "u8"
+spec_lean = "Spec.lean"
+proof_lean = "Proof.lean"
+reference_rs = "reference.rs"
+rival_rs = "rival.rs"
+rival_proof_lean = "rival_proof.lean"
+kind = "weak"
+expected_verdict = "broken"
+profile = "sb-2026-12-a"
+tokens_in = 124800
+tokens_out = 28080
+attempts = 2

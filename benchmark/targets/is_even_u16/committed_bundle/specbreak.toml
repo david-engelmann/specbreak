@@ -1,0 +1,16 @@
+crate_name = "is_even_u16"
+function = "is_even"
+domain_predicate = "true"
+params = [{ name = "x", ty = "u16" }]
+return_ty = "bool"
+spec_lean = "Spec.lean"
+proof_lean = "Proof.lean"
+reference_rs = "reference.rs"
+rival_rs = "rival.rs"
+rival_proof_lean = "rival_proof.lean"
+kind = "weak"
+expected_verdict = "broken"
+profile = "sb-2026-12-a"
+tokens_in = 50000
+tokens_out = 9000
+attempts = 1

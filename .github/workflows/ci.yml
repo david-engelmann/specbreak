@@ -65,12 +65,15 @@ jobs:
       - name: Replay and verify all committed benchmark bundles
         run: |
           cargo build --bin specbreak
+          count=0
           for dir in benchmark/targets/*; do
             if [ -d "$dir/committed_bundle" ]; then
               ./target/debug/specbreak verify "$dir/committed_bundle" --format json
               ./target/debug/specbreak replay "$dir/committed_bundle" --format json
+              count=$((count + 1))
             fi
           done
+          test "$count" -eq 10
 
   anneal-benchmark:
     runs-on: ubuntu-latest

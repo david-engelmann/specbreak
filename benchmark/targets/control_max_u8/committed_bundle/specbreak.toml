@@ -1,0 +1,17 @@
+crate_name = "control_max_u8"
+function = "max"
+domain_predicate = "true"
+params = [
+    { name = "a", ty = "u8" },
+    { name = "b", ty = "u8" },
+]
+return_ty = "u8"
+spec_lean = "Spec.lean"
+proof_lean = "Proof.lean"
+reference_rs = "reference.rs"
+rival_rs = "rival.rs"
+rival_proof_lean = "rival_proof.lean"
+kind = "control"
+expected_verdict = "unbroken"
+profile = "sb-2026-12-a"
+budget_usd = 50.0

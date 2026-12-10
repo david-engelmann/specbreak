@@ -23,8 +23,8 @@
 
   <!-- Wordmark and tag -->
   <text x="128" y="176" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="84" font-weight="800" letter-spacing="-2">specbreak</text>
-  <rect x="598" y="124" width="118" height="42" rx="8" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="657" y="152" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" font-weight="700">v0.1.0</text>
+  <rect x="598" y="124" width="92" height="42" rx="8" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="644" y="152" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" font-weight="700">v0.1</text>
 
   <!-- Tagline -->
   <text x="128" y="256" fill="#38bdf8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="700">Every spec has a price.</text>

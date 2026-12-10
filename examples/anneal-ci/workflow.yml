@@ -7,12 +7,13 @@ on:
 
 jobs:
   verify-and-break:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install pinned cargo-anneal (anneal-v0.2.0-alpha.17)
+      - name: Install bubblewrap and pinned cargo-anneal (anneal-v0.2.0-alpha.17)
         run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends bubblewrap zstd
           cargo install --locked cargo-anneal --version 0.2.0-alpha.17
           curl -fsSL -o /tmp/anneal-toolchain.tar.zst \
             https://github.com/google/anneal/releases/download/anneal-toolchain-463c29e117db-2bde6c507895aa84/anneal-toolchain-linux-x86_64.tar.zst
@@ -28,7 +29,7 @@ jobs:
             --format json
 
       - name: Step 2 - Attack spec with specbreak
-        uses: david-engelmann/specbreak@v0.1.0
+        uses: david-engelmann/specbreak@v0.1.1
         with:
           manifest: specbreak.toml
           judge: local

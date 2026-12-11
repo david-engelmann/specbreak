@@ -138,7 +138,7 @@ jobs:
             ghcr.io/david-engelmann/specbreak-judge:anneal-v0.2.0-alpha.17
             ghcr.io/david-engelmann/specbreak-judge:${{ github.ref_name }}
       - name: Attest judge image provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/david-engelmann/specbreak-judge
           subject-digest: ${{ steps.build.outputs.digest }}
@@ -166,7 +166,7 @@ jobs:
           find all-artifacts -type f \( -name "*.tar.gz" -o -name "*.whl" \) -exec cp {} dist-release/ \;
           (cd dist-release && sha256sum * > SHA256SUMS.txt)
       - name: Attest CLI archives and SHA256SUMS
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dist-release/*"
       - name: Publish GitHub Release

@@ -1,5 +1,5 @@
 # Pinned to google/anneal release anneal-v0.2.0-alpha.17 (linux/amd64).
-FROM --platform=$BUILDPLATFORM rust:1.91-bookworm AS builder
+FROM --platform=$BUILDPLATFORM rust:1.100-bookworm AS builder
 
 ARG BUILDARCH
 RUN if [ "$BUILDARCH" != "amd64" ]; then \

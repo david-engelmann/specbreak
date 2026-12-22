@@ -12,11 +12,11 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - uses: Swatinem/rust-cache@v2
@@ -28,16 +28,15 @@ jobs:
         run: cargo clippy --workspace --exclude specbreak-python --all-targets -- -D warnings
       - name: Install cargo-deny and check
         uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: taiki-e/install-action@mdbook
       - name: Build mdBook handbook
-        run: |
-          cargo install --locked mdbook --version 0.4.40
-          mdbook build book
+        run: mdbook build book
 
   schemas:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate schemas and independent emitter round-trip
@@ -55,7 +54,7 @@ jobs:
           - os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run Rust unit and doc tests
@@ -78,7 +77,7 @@ jobs:
   anneal-benchmark:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install bubblewrap and pinned cargo-anneal (anneal-v0.2.0-alpha.17)
@@ -97,7 +96,7 @@ jobs:
           cargo build --bin specbreak
           python3 scripts/run_benchmarks_ci.py --bin ./target/debug/specbreak --judge local --commit-bundles
       - name: Upload untainted benchmark bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: benchmark-committed-bundles
           path: benchmark/targets/*/committed_bundle
@@ -127,11 +126,11 @@ jobs:
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build wheel with maturin and run tests
@@ -156,7 +155,7 @@ jobs:
   rust-quickstart:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Run README Rust quickstart in empty directory
         run: |

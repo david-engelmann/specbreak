@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Engelmann
     given-names: David
-version: 0.1.1
-date-released: "2026-12-10"
+version: 0.1.2
+date-released: "2026-12-22"
 license: MIT OR Apache-2.0
 repository-code: "https://github.com/david-engelmann/specbreak"
 url: "https://david-engelmann.github.io/specbreak/"

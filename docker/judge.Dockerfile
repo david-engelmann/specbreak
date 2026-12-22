@@ -1,5 +1,5 @@
 # Pinned to google/anneal release anneal-v0.2.0-alpha.17 (linux/amd64).
-FROM --platform=$BUILDPLATFORM rust:1.91-bookworm AS builder
+FROM --platform=$BUILDPLATFORM rust:1.99-bookworm AS builder
 
 ARG BUILDARCH
 RUN if [ "$BUILDARCH" != "amd64" ]; then \
@@ -24,7 +24,7 @@ RUN cargo build --release --locked --target x86_64-unknown-linux-gnu --bin specb
 
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends \
     bubblewrap \
     ca-certificates \
     curl \

@@ -32,7 +32,7 @@ jobs:
             artifact_name: "cli-macos"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust_targets }}
@@ -55,7 +55,7 @@ jobs:
               done
             fi
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}
           path: release-assets/*.tar.gz
@@ -76,12 +76,12 @@ jobs:
             args: "--release --out ../../wheels-out --target universal2-apple-darwin"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - if: matrix.os == 'macos-latest'
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-apple-darwin,aarch64-apple-darwin
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build Python wheels
@@ -95,7 +95,7 @@ jobs:
         run: |
           python3 -m pip install wheels-out/*.whl
           python3 -c "import specbreak as sb; assert sb.anneal_pin() == 'anneal-v0.2.0-alpha.17'; assert sb.testing.ScriptedJudge is not None; print('wheel smoke ok')"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ strategy.job-index }}
           path: wheels-out/*.whl
@@ -103,13 +103,13 @@ jobs:
   sdist:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: PyO3/maturin-action@v1
         with:
           working-directory: bindings/python
           command: sdist
           args: --out ../../wheels-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: wheels-out/*.tar.gz
@@ -119,16 +119,16 @@ jobs:
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Build and push specbreak-judge image
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/judge.Dockerfile
@@ -138,7 +138,7 @@ jobs:
             ghcr.io/david-engelmann/specbreak-judge:anneal-v0.2.0-alpha.17
             ghcr.io/david-engelmann/specbreak-judge:${{ github.ref_name }}
       - name: Attest judge image provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/david-engelmann/specbreak-judge
           subject-digest: ${{ steps.build.outputs.digest }}
@@ -148,15 +148,15 @@ jobs:
     needs: [cli-archives, wheels, sdist, judge-image]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: cli-*
           path: all-artifacts
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           path: all-artifacts
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sdist
           path: all-artifacts/sdist
@@ -166,12 +166,12 @@ jobs:
           find all-artifacts -type f \( -name "*.tar.gz" -o -name "*.whl" \) -exec cp {} dist-release/ \;
           (cd dist-release && sha256sum * > SHA256SUMS.txt)
       - name: Attest CLI archives and SHA256SUMS
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dist-release/*"
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: dist-release/*
@@ -184,11 +184,11 @@ jobs:
       name: pypi
       url: https://pypi.org/p/specbreak
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           path: all-wheels
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sdist
           path: all-wheels/sdist
@@ -206,7 +206,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: rust-lang/crates-io-auth-action@v1
         id: auth

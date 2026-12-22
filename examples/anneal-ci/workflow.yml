@@ -9,7 +9,7 @@ jobs:
   verify-and-break:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install bubblewrap and pinned cargo-anneal (anneal-v0.2.0-alpha.17)
         run: |
@@ -29,7 +29,7 @@ jobs:
             --format json
 
       - name: Step 2 - Attack spec with specbreak
-        uses: david-engelmann/specbreak@v0.1.1
+        uses: david-engelmann/specbreak@v0.1.2
         with:
           manifest: specbreak.toml
           judge: local

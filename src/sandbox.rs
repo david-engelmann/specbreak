@@ -254,11 +254,16 @@ pub fn scan_submission_dir(dir: &Path) -> std::result::Result<(), Vec<String>> {
             if file_name == "build.rs" {
                 violations.push(format!("build.rs is forbidden: {}", path.display()));
             } else if file_name == "Cargo.toml" {
-                if let Ok(raw) = std::fs::read_to_string(&path) {
-                    if let Ok(val) = raw.parse::<toml::Value>() {
-                        check_cargo_manifest(&val, &path, &mut violations);
-                    } else {
-                        violations.push(format!("unparseable Cargo.toml: {}", path.display()));
+                match std::fs::read_to_string(&path) {
+                    Ok(raw) => {
+                        if let Ok(table) = toml::from_str::<toml::Table>(&raw) {
+                            check_cargo_manifest(&table, &path, &mut violations);
+                        } else {
+                            violations.push(format!("unparseable Cargo.toml: {}", path.display()));
+                        }
+                    }
+                    Err(_) => {
+                        violations.push(format!("unreadable Cargo.toml: {}", path.display()));
                     }
                 }
             } else if path.extension().is_some_and(|e| e == "rs") {
@@ -280,35 +285,59 @@ pub fn scan_submission_dir(dir: &Path) -> std::result::Result<(), Vec<String>> {
     }
 }
 
-fn check_cargo_manifest(val: &toml::Value, path: &Path, violations: &mut Vec<String>) {
-    if let Some(table) = val.as_table() {
-        for dep_key in ["dependencies", "build-dependencies"] {
-            if let Some(deps) = table.get(dep_key).and_then(|v| v.as_table()) {
-                if !deps.is_empty() {
-                    violations.push(format!(
-                        "external {dep_key} are forbidden in {}",
-                        path.display()
-                    ));
+fn check_cargo_manifest(table: &toml::Table, path: &Path, violations: &mut Vec<String>) {
+    for dep_key in ["dependencies", "build-dependencies", "dev-dependencies"] {
+        if let Some(deps) = table.get(dep_key).and_then(|v| v.as_table()) {
+            if !deps.is_empty() {
+                violations.push(format!(
+                    "external {dep_key} are forbidden in {}",
+                    path.display()
+                ));
+            }
+        }
+    }
+    if let Some(targets) = table.get("target").and_then(|v| v.as_table()) {
+        for (cfg, cfg_val) in targets {
+            if let Some(cfg_table) = cfg_val.as_table() {
+                for dep_key in ["dependencies", "build-dependencies", "dev-dependencies"] {
+                    if let Some(deps) = cfg_table.get(dep_key).and_then(|v| v.as_table()) {
+                        if !deps.is_empty() {
+                            violations.push(format!(
+                                "external target.{cfg}.{dep_key} are forbidden in {}",
+                                path.display()
+                            ));
+                        }
+                    }
                 }
             }
         }
-        if let Some(lib) = table.get("lib").and_then(|v| v.as_table()) {
-            if lib.get("proc-macro").and_then(|v| v.as_bool()) == Some(true)
-                || lib.get("proc_macro").and_then(|v| v.as_bool()) == Some(true)
-            {
+    }
+    for section in ["patch", "replace"] {
+        if let Some(tbl) = table.get(section).and_then(|v| v.as_table()) {
+            if !tbl.is_empty() {
                 violations.push(format!(
-                    "proc-macro targets are forbidden in {}",
+                    "external {section} section is forbidden in {}",
                     path.display()
                 ));
             }
         }
-        if let Some(pkg) = table.get("package").and_then(|v| v.as_table()) {
-            if pkg.get("build").is_some() {
-                violations.push(format!(
-                    "custom package.build is forbidden in {}",
-                    path.display()
-                ));
-            }
+    }
+    if let Some(lib) = table.get("lib").and_then(|v| v.as_table()) {
+        if lib.get("proc-macro").and_then(|v| v.as_bool()) == Some(true)
+            || lib.get("proc_macro").and_then(|v| v.as_bool()) == Some(true)
+        {
+            violations.push(format!(
+                "proc-macro targets are forbidden in {}",
+                path.display()
+            ));
+        }
+    }
+    if let Some(pkg) = table.get("package").and_then(|v| v.as_table()) {
+        if pkg.get("build").is_some() {
+            violations.push(format!(
+                "custom package.build is forbidden in {}",
+                path.display()
+            ));
         }
     }
 }
@@ -506,5 +535,21 @@ mod tests {
         let errs = scan_submission_dir(dir.path()).unwrap_err();
         assert!(errs.iter().any(|e| e.contains("build.rs")));
         assert!(errs.iter().any(|e| e.contains("dependencies")));
+    }
+
+    #[test]
+    fn rejects_target_dev_dependencies_and_patch_in_dir() {
+        let dir = TempDir::new().unwrap();
+        std::fs::write(
+            dir.path().join("Cargo.toml"),
+            "[package]\nname = \"x\"\nversion = \"0.1.0\"\n[dev-dependencies]\nbar = \"1\"\n[target.'cfg(unix)'.dependencies]\nbaz = \"1\"\n[patch.crates-io]\nqux = { path = \"../qux\" }\n",
+        )
+        .unwrap();
+        let errs = scan_submission_dir(dir.path()).unwrap_err();
+        assert!(errs.iter().any(|e| e.contains("dev-dependencies")));
+        assert!(errs
+            .iter()
+            .any(|e| e.contains("target.cfg(unix).dependencies")));
+        assert!(errs.iter().any(|e| e.contains("patch")));
     }
 }

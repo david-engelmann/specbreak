@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.2 (2026-12-22)
+
+Dependency hardening, security automation, and sandbox manifest checks:
+- Upgraded direct dependencies: `sha2` `0.10` to `0.11`, `toml` `0.8` to `1.2`, and `pyo3` `0.23` to `0.30` (preserving `abi3-py39`). Raised `rust-version` MSRV to `1.88` and refreshed `Cargo.lock`.
+- Fixed `src/sandbox.rs` to parse `Cargo.toml` documents with `toml::from_str::<toml::Table>`, fail closed on unreadable manifests, and reject `dev-dependencies`, `target.<cfg>.*` dependencies, `[patch]`, and `[replace]` sections.
+- Tightened `deny.toml` with explicit `yanked = "deny"` and removed unused license allowances.
+- Updated `docker/judge.Dockerfile` builder image to `rust:1.99-bookworm` and added `apt-get upgrade -y --no-install-recommends` in the `debian:bookworm-slim` runtime stage while keeping `cargo-anneal` pinned to `0.2.0-alpha.17`.
+- Upgraded GitHub Actions across all workflows, `action.yml`, and `examples/anneal-ci/workflow.yml` to Node 24-compatible major releases and replaced pinned `mdbook 0.4.40` install in CI with `taiki-e/install-action@mdbook`.
+- Added `.github/workflows/security.yml` running `cargo-deny`, pull-request dependency review, and Trivy container scanning (`HIGH`/`CRITICAL`, fixable CVEs fail CI) on pushes, pull requests, and a weekly schedule.
+
 ## v0.1.1 (2026-12-10)
 
 Release automation and packaging hardening:

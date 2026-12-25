@@ -114,7 +114,7 @@ def badge(
     )
 
 
-__version__: str = "0.1.3"
+__version__: str = "0.1.4"
 
 
 __all__ = [

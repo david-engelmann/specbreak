@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.4 (2026-12-25)
+
+Synchronized release packaging fix:
+- Pinned `maturin-version: "v1.16.0"` in `.github/workflows/release.yml` and `maturin>=1.7,<1.17` in `bindings/python/pyproject.toml` to avoid the `maturin 1.17.0` `sdist` hang observed during `v0.1.3` publishing.
+- Synchronized crates.io, PyPI, GitHub Releases, docs.rs, and GHCR on `v0.1.4`.
+
 ## v0.1.3 (2026-12-24)
 
 Public surface polish, unified launch tagline, and reliable macOS release runners:

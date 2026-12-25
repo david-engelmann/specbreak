@@ -1,5 +1,7 @@
 //! **Every spec has a price.**
 //!
+//! Spec-driven development made the spec the source of truth. `specbreak` makes it earn that.
+//!
 //! `specbreak` is a jailbreak for formal specifications: a rival model from a
 //! different model family is paid to ship a wrong Rust implementation that still
 //! carries a genuine, kernel-checked Lean 4 proof under pinned `google/anneal`

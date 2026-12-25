@@ -1,11 +1,11 @@
 [package]
 name = "specbreak"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 rust-version = "1.88"
 authors = ["David Engelmann"]
 license = "MIT OR Apache-2.0"
-description = "A jailbreak for formal specifications: pay a rival model to ship a wrong Rust program with a genuine kernel-checked proof, and price the break."
+description = "Every spec has a price. Spec-driven development made the spec the source of truth. specbreak makes it earn that."
 repository = "https://github.com/david-engelmann/specbreak"
 homepage = "https://david-engelmann.github.io/specbreak/"
 documentation = "https://docs.rs/specbreak"

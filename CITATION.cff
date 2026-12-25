@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-title: "specbreak: A jailbreak for formal specifications"
+title: "specbreak: Every spec has a price"
 message: "If you use specbreak or its benchmark receipts in research, please cite this software."
 type: software
 authors:
   - family-names: Engelmann
     given-names: David
-version: 0.1.2
-date-released: "2026-12-22"
+version: 0.1.3
+date-released: "2026-12-24"
 license: MIT OR Apache-2.0
 repository-code: "https://github.com/david-engelmann/specbreak"
 url: "https://david-engelmann.github.io/specbreak/"

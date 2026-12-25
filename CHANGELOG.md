@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.3 (2026-12-24)
+
+Public surface polish, unified launch tagline, and reliable macOS release runners:
+- Unified the launch tagline ("Every spec has a price. Spec-driven development made the spec the source of truth. specbreak makes it earn that.") across `Cargo.toml`, `bindings/python/Cargo.toml`, `bindings/python/pyproject.toml`, `src/lib.rs`, `action.yml`, `CITATION.cff`, `README.md`, and the handbook.
+- Updated `docs/assets/social-card.svg` / `.png` (1280x640) with the full two-line launch tagline and added `docs/assets/architecture.svg` / `.png` (1280x440) replacing the raw Mermaid block in `README.md` so the architecture diagram renders cleanly on GitHub, crates.io, PyPI, and the handbook.
+- Added centered hero banner, Security CI badge, and docs.rs badge to `README.md`, and normalized stale `v0.1.0` labels to `v0.1` across README, handbook, and limitations docs.
+- Switched macOS CI and release runners from `macos-latest` (`macos-26-arm64`) to `macos-15` so `universal2` macOS wheel publishing completes reliably without queue starvation.
+
 ## v0.1.2 (2026-12-22)
 
 Dependency hardening, security automation, and sandbox manifest checks:

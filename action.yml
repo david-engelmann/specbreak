@@ -1,5 +1,5 @@
 name: "specbreak"
-description: "Jailbreak formal specs with rival proofs and price the break."
+description: "Every spec has a price. Attack formal specs with rival proofs and emit break-cost receipts and badges."
 
 inputs:
   manifest:
@@ -24,7 +24,7 @@ inputs:
   specbreak-version:
     description: "specbreak CLI version to install if not already in PATH"
     required: false
-    default: "0.1.2"
+    default: "0.1.3"
 
 outputs:
   verdict:

@@ -26,7 +26,7 @@ jobs:
             targets: "aarch64-unknown-linux-musl"
             rust_targets: "aarch64-unknown-linux-musl"
             artifact_name: "cli-aarch64-unknown-linux-musl"
-          - os: macos-latest
+          - os: macos-15
             targets: "aarch64-apple-darwin x86_64-apple-darwin"
             rust_targets: "aarch64-apple-darwin,x86_64-apple-darwin"
             artifact_name: "cli-macos"
@@ -71,13 +71,13 @@ jobs:
           - os: ubuntu-24.04-arm
             manylinux: "2_28"
             args: "--release --out ../../wheels-out"
-          - os: macos-latest
+          - os: macos-15
             manylinux: ""
             args: "--release --out ../../wheels-out --target universal2-apple-darwin"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.os == 'macos-latest'
+      - if: matrix.os == 'macos-15'
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-apple-darwin,aarch64-apple-darwin

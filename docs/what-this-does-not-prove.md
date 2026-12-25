@@ -18,7 +18,7 @@ Never rank, compare, or average break costs across receipts that carry different
 
 ## 3. The Pinned Alpha Subset Is Tiny
 
-`google/anneal` `anneal-v0.2.0-alpha.17` Profile v1 covers loop-free pointer-free scalar Rust functions. Complex data structures, references, slices, loops, and concurrency are rejected fail-closed by `anneal` (exit code `3`). As `anneal` expands Profile v2/v3, `specbreak` keeps its differential and domain layers type-generic, but `v0.1.0` targets scalar Profile v1 functions only.
+`google/anneal` `anneal-v0.2.0-alpha.17` Profile v1 covers loop-free pointer-free scalar Rust functions. Complex data structures, references, slices, loops, and concurrency are rejected fail-closed by `anneal` (exit code `3`). As `anneal` expands Profile v2/v3, `specbreak` keeps its differential and domain layers type-generic, but `v0.1` targets scalar Profile v1 functions only.
 
 ## 4. Sampled Search Is Weaker Than Exhaustive Search
 

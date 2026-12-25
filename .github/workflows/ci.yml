@@ -51,7 +51,7 @@ jobs:
         include:
           - os: ubuntu-latest
           - os: ubuntu-24.04-arm
-          - os: macos-latest
+          - os: macos-15
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -120,9 +120,9 @@ jobs:
             target: ""
           - os: ubuntu-24.04-arm
             target: ""
-          - os: macos-latest
+          - os: macos-15
             target: aarch64-apple-darwin
-          - os: macos-latest
+          - os: macos-15
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:

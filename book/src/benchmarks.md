@@ -1,6 +1,6 @@
-# v0.1.0 Benchmarks
+# v0.1 Benchmarks
 
-The v0.1.0 benchmark suite contains 8 intentionally weak specifications paired with known proof-carrying wrong rivals, plus 2 tight control specifications that hold against attack.
+The v0.1 benchmark suite contains 8 intentionally weak specifications paired with known proof-carrying wrong rivals, plus 2 tight control specifications that hold against attack.
 
 All 10 benchmarks are verified untainted (`linux_bwrap`, `taint_reasons == []`) against pinned `anneal-v0.2.0-alpha.17` on Linux `x86_64` CI, and their committed bundles are re-verified and differentially replayed on Ubuntu `x86_64`, Ubuntu `aarch64`, and macOS `arm64`:
 

@@ -1,10 +1,10 @@
 [package]
 name = "specbreak-python"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
-description = "Python bindings for specbreak."
+description = "Every spec has a price. Spec-driven development made the spec the source of truth. specbreak makes it earn that."
 documentation = "https://david-engelmann.github.io/specbreak/"
 repository = "https://github.com/david-engelmann/specbreak"
 publish = false

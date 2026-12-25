@@ -13,10 +13,10 @@ Apple Silicon (`arm64`) note: `qemu-x86_64` on macOS Docker Desktop returns `EIN
 
 ## Composite GitHub Action
 
-Use `david-engelmann/specbreak@v0.1.2` (`action.yml`) in CI to run a round, upload the receipt bundle, and emit SVG + shields.io endpoint badges:
+Use `david-engelmann/specbreak@v0.1.3` (`action.yml`) in CI to run a round, upload the receipt bundle, and emit SVG + shields.io endpoint badges:
 
 ```yaml
-- uses: david-engelmann/specbreak@v0.1.2
+- uses: david-engelmann/specbreak@v0.1.3
   with:
     manifest: specbreak.toml
     judge: docker

@@ -1,3 +1,7 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/david-engelmann/specbreak/main/docs/assets/social-card.png" alt="specbreak: Every spec has a price." width="780" />
+
 # specbreak
 
 **Every spec has a price.**
@@ -5,12 +9,16 @@
 Spec-driven development made the spec the source of truth. `specbreak` makes it earn that.
 
 [![CI](https://github.com/david-engelmann/specbreak/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/specbreak/actions/workflows/ci.yml)
+[![Security](https://github.com/david-engelmann/specbreak/actions/workflows/security.yml/badge.svg)](https://github.com/david-engelmann/specbreak/actions/workflows/security.yml)
+[![docs.rs](https://img.shields.io/docsrs/specbreak)](https://docs.rs/specbreak)
 [![Handbook](https://img.shields.io/badge/docs-handbook-blue.svg)](https://david-engelmann.github.io/specbreak/)
 [![Crates.io](https://img.shields.io/crates/v/specbreak.svg)](https://crates.io/crates/specbreak)
 [![PyPI](https://img.shields.io/pypi/v/specbreak.svg)](https://pypi.org/project/specbreak/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/david-engelmann/specbreak/blob/main/LICENSE-MIT)
 
 ![specbreak unbroken badge](https://raw.githubusercontent.com/david-engelmann/specbreak/main/docs/assets/badge-unbroken.svg) ![specbreak broken badge](https://raw.githubusercontent.com/david-engelmann/specbreak/main/docs/assets/badge-broken.svg)
+
+</div>
 
 `specbreak` is **the first tool that prices a spec**. A proof tells you the code matches the spec; only an attack on the spec tells you the spec matches the intent. A spec is as strong as the cheapest wrong program it accepts.
 
@@ -29,15 +37,7 @@ For the formal game framing (existential unforgeability against specifications),
 
 ## How It Works
 
-```mermaid
-flowchart LR
-  S["Spec Seat: Spec.lean + Proof.lean + reference.rs"] --> J["Sandboxed Anneal Judge (anneal-v0.2.0-alpha.17)"]
-  B["Breaker Seat (different model family): rival.rs + rival_proof.lean"] --> Scan["Pre-compile Scanner + mayflybox"]
-  Scan --> J
-  J -->|"Both proofs untainted"| Diff["Differential Runner (exhaustive / sampled)"]
-  Diff -->|"Witness found"| Brk["broken at $X.XX + specbreak-witness/1"]
-  Diff -->|"No divergence"| Unb["unbroken to $B + specbreak-receipt/1"]
-```
+![specbreak architecture](https://raw.githubusercontent.com/david-engelmann/specbreak/main/docs/assets/architecture.png)
 
 1. **Spec seat** submits `Spec.lean`, `Proof.lean`, and `reference.rs`. The judge verifies the reference against the spec with `cargo-anneal` pinned to `anneal-v0.2.0-alpha.17`, requiring an untainted `selected_unit_verified` or `crate_verified` Receipt Schema v3 inside a sandboxed Lean elaborator (`linux_bwrap` or `linux_landlock_seccomp`).
 2. **Breaker seat** (from a different model family than the spec seat, enforced by the judge unless `--allow-same-family` is passed and recorded) sees only the spec and Rust signature, and submits `rival.rs` and `rival_proof.lean`. Untrusted Rust submissions are scanned and rejected before compilation if they contain `build.rs`, proc macros, external dependencies, or `unsafe`.
@@ -51,9 +51,9 @@ cargo install specbreak
 pip install specbreak
 ```
 
-Platform support in `v0.1.0`:
+Platform support in `v0.1`:
 - Linux (`x86_64` and `aarch64`) and macOS (`arm64` and `x86_64`, `universal2` wheel, `abi3-py39` sdist + wheels).
-- No Windows wheel is shipped in `v0.1.0`.
+- No Windows wheel is shipped in `v0.1`.
 - `anneal` itself only runs on `x86_64` Linux with glibc; on macOS and `aarch64`, use the `docker`, `command`, or `replay` judge backends.
 
 ## Quickstart (Rust)
@@ -229,9 +229,9 @@ Read the full page at [docs/what-this-does-not-prove.md](https://github.com/davi
 2. The breaker seat must come from a **different model family** than the spec seat, enforced by the judge and recorded in the receipt.
 3. Spec strength is reported as a **priced break cost** under a pre-registered normalization profile in an open JSON schema (`specbreak-receipt/1`) that other tools can emit and replay.
 
-## Benchmarks (v0.1.0, Untainted Against `anneal-v0.2.0-alpha.17`)
+## Benchmarks (v0.1, Untainted Against `anneal-v0.2.0-alpha.17`)
 
-Every target below is verified on Linux `x86_64` under `linux_bwrap` with `taint_reasons == []` against pinned `google/anneal` (`anneal-v0.2.0-alpha.17`), and its [committed bundle](https://github.com/david-engelmann/specbreak/tree/main/benchmark) is replayed and digest-verified on every CI run across `ubuntu-latest`, `ubuntu-24.04-arm`, and `macos-latest`:
+Every target below is verified on Linux `x86_64` under `linux_bwrap` with `taint_reasons == []` against pinned `google/anneal` (`anneal-v0.2.0-alpha.17`), and its [committed bundle](https://github.com/david-engelmann/specbreak/tree/main/benchmark) is replayed and digest-verified on every CI run across `ubuntu-latest`, `ubuntu-24.04-arm`, and `macos-15`:
 
 | Target | Class | Verdict | Search | Witness Input | Ref vs Rival | Receipt Digest Prefix |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -27,12 +27,12 @@
   <text x="644" y="152" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" font-weight="700">v0.1</text>
 
   <!-- Tagline -->
-  <text x="128" y="256" fill="#38bdf8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="700">Every spec has a price.</text>
-  <text x="128" y="314" fill="#cbd5e1" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="26" font-weight="400">Jailbreak formal specs with rival Lean 4 proofs in Rust and Python.</text>
-  <text x="128" y="354" fill="#94a3b8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="400">Verified against pinned google/anneal (anneal-v0.2.0-alpha.17) + concrete witness.</text>
+  <text x="128" y="246" fill="#38bdf8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="700">Every spec has a price.</text>
+  <text x="128" y="298" fill="#e2e8f0" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="500">Spec-driven development made the spec the source of truth. specbreak makes it earn that.</text>
+  <text x="128" y="338" fill="#94a3b8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="400">Jailbreak formal specs in Rust and Python. Kernel-checked via pinned google/anneal + witness.</text>
 
   <!-- Broken badge pill -->
-  <g transform="translate(128, 412)">
+  <g transform="translate(128, 404)">
     <rect x="0" y="0" width="152" height="52" rx="8" fill="#475569"/>
     <rect x="142" y="0" width="234" height="52" rx="8" fill="#e05d44"/>
     <rect x="142" y="0" width="16" height="52" fill="#e05d44"/>
@@ -41,7 +41,7 @@
   </g>
 
   <!-- Unbroken badge pill -->
-  <g transform="translate(540, 412)">
+  <g transform="translate(540, 404)">
     <rect x="0" y="0" width="152" height="52" rx="8" fill="#475569"/>
     <rect x="142" y="0" width="246" height="52" rx="8" fill="#2ea44f"/>
     <rect x="142" y="0" width="16" height="52" fill="#2ea44f"/>
@@ -50,7 +50,7 @@
   </g>
 
   <!-- Footer -->
-  <line x1="128" y1="504" x2="1152" y2="504" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="128" y="544" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18">github.com/david-engelmann/specbreak</text>
-  <text x="1152" y="544" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18">8/8 weak broken, 2/2 controls unbroken | MIT / Apache-2.0</text>
+  <line x1="128" y1="500" x2="1152" y2="500" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="128" y="542" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18">github.com/david-engelmann/specbreak</text>
+  <text x="1152" y="542" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18">8/8 weak broken, 2/2 controls unbroken | MIT / Apache-2.0</text>
 </svg>

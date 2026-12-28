@@ -160,3 +160,47 @@ jobs:
       - name: Run README Rust quickstart in empty directory
         run: |
           python3 scripts/test_rust_quickstart.py --repo "${{ github.workspace }}"
+
+  mayflybox-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install mayflybox 0.4.1
+        run: cargo install --locked mayflybox --version 0.4.1
+      - name: Verify mayflybox detection and run unit tests inside mayflybox
+        run: |
+          cargo build --bin specbreak
+          ./target/debug/specbreak doctor --format json | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          print(json.dumps(d))
+          assert d["mayflybox_available"] is True, d
+          assert d["differential_sandbox"] == "mayflybox", d
+          '
+          cargo test --workspace --exclude specbreak-python
+      - name: Run all 10 benchmark targets through mayflybox (replay and run)
+        run: |
+          count=0
+          for dir in benchmark/targets/*; do
+            if [ -d "$dir/committed_bundle" ]; then
+              name=$(basename "$dir")
+              if [[ "$name" == control_* ]]; then
+                expected=0
+              else
+                expected=1
+              fi
+              set +e
+              ./target/debug/specbreak replay "$dir/committed_bundle" --format json
+              rc_replay=$?
+              ./target/debug/specbreak run "$dir/specbreak.toml" --judge replay --replay-bundle "$dir/committed_bundle" --format json
+              rc_run=$?
+              set -e
+              echo "$name: replay=$rc_replay run=$rc_run expected=$expected"
+              test "$rc_replay" -eq "$expected"
+              test "$rc_run" -eq "$expected"
+              count=$((count + 1))
+            fi
+          done
+          test "$count" -eq 10

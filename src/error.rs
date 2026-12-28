@@ -52,8 +52,10 @@ impl SpecbreakError {
             Self::MalformedInput(_) | Self::PolicyRejected(_) | Self::SameFamilyRefused(_) => {
                 exit_codes::MALFORMED_INPUT
             }
-            Self::JudgeUnavailable(_) | Self::SubsetRejected(_) => exit_codes::JUDGE_UNAVAILABLE,
-            Self::VerifyFailed(_) | Self::DiffError(_) => exit_codes::BROKEN_OR_VERIFY_FAILED,
+            Self::JudgeUnavailable(_) | Self::SubsetRejected(_) | Self::DiffError(_) => {
+                exit_codes::JUDGE_UNAVAILABLE
+            }
+            Self::VerifyFailed(_) => exit_codes::BROKEN_OR_VERIFY_FAILED,
             Self::UsageError(_) => exit_codes::USAGE_ERROR,
             Self::Io(err) if err.kind() == std::io::ErrorKind::NotFound => {
                 exit_codes::MISSING_INPUT
@@ -64,3 +66,14 @@ impl SpecbreakError {
 }
 
 pub type Result<T> = std::result::Result<T, SpecbreakError>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diff_error_exits_3_and_verify_failed_exits_1() {
+        assert_eq!(SpecbreakError::DiffError("boom".into()).exit_code(), 3);
+        assert_eq!(SpecbreakError::VerifyFailed("bad".into()).exit_code(), 1);
+    }
+}

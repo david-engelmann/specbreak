@@ -233,7 +233,8 @@ pub fn run_differential(
     std::fs::write(&src_path, harness_src)?;
 
     let rustc = resolve_rustc()?;
-    let compile = Command::new(&rustc)
+    let mut compile_cmd = Command::new(&rustc);
+    compile_cmd
         .args(["--edition", "2021", "-O", "-A", "warnings"])
         .arg(&src_path)
         .arg("-o")
@@ -243,8 +244,13 @@ pub fn run_differential(
             "PATH",
             std::env::var("PATH").unwrap_or_else(|_| "/usr/bin:/bin".to_owned()),
         )
-        .env("TMPDIR", build_dir.path())
-        .output()?;
+        .env("TMPDIR", build_dir.path());
+    for key in ["RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "CARGO_HOME", "HOME"] {
+        if let Ok(val) = std::env::var(key) {
+            compile_cmd.env(key, val);
+        }
+    }
+    let compile = compile_cmd.output()?;
 
     if !compile.status.success() {
         let stderr = String::from_utf8_lossy(&compile.stderr).trim().to_owned();
@@ -406,6 +412,16 @@ fn splitmix64(state: &mut u64) -> u64 {
     z ^ (z >> 31)
 }
 
+fn truncate_msg(input: &str, max_chars: usize) -> String {
+    let mut chars = input.chars();
+    let head: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        format!("{head}...")
+    } else {
+        head
+    }
+}
+
 fn print_diverged(checked: u64, inputs: &[String], r: &Outcome, v: &Outcome) {
     let inputs_json: Vec<String> = inputs.iter().map(|x| json_escape(x)).collect();
     let (rk, rv, rm) = match r {
@@ -461,7 +477,7 @@ fn print_diverged(checked: u64, inputs: &[String], r: &Outcome, v: &Outcome) {
                 .map(|s| (*s).to_owned())
                 .or_else(|| payload.downcast_ref::<String>().cloned())
                 .unwrap_or_else(|| "panic".to_owned());
-            Outcome::Panic(msg)
+            Outcome::Panic(truncate_msg(&msg, 256))
         }
     };
     let vo = match v {
@@ -472,7 +488,7 @@ fn print_diverged(checked: u64, inputs: &[String], r: &Outcome, v: &Outcome) {
                 .map(|s| (*s).to_owned())
                 .or_else(|| payload.downcast_ref::<String>().cloned())
                 .unwrap_or_else(|| "panic".to_owned());
-            Outcome::Panic(msg)
+            Outcome::Panic(truncate_msg(&msg, 256))
         }
     };
     if ro != vo { Some((ro, vo)) } else { None }
@@ -689,5 +705,42 @@ mod tests {
         assert!(out.diverged);
         assert_eq!(out.search.mode, SearchMode::Exhaustive);
         assert!(out.witness_input.is_some());
+    }
+
+    #[test]
+    fn truncates_long_panic_message_for_mayflybox_tail() {
+        let target = TargetSpec {
+            crate_name: "clamp_u8".into(),
+            function: "clamp".into(),
+            domain_predicate: "lo <= hi".into(),
+            domain_predicate_sha256: sha256_bytes(b"lo <= hi"),
+            signature: Signature {
+                params: vec![
+                    ParamSpec {
+                        name: "x".into(),
+                        ty: ScalarType::U8,
+                    },
+                    ParamSpec {
+                        name: "lo".into(),
+                        ty: ScalarType::U8,
+                    },
+                    ParamSpec {
+                        name: "hi".into(),
+                        ty: ScalarType::U8,
+                    },
+                ],
+                return_ty: ScalarType::U8,
+            },
+        };
+        let reference = "pub fn clamp(x: u8, lo: u8, hi: u8) -> u8 { if x < lo { lo } else if x > hi { hi } else { x } }";
+        let rival =
+            "pub fn clamp(_x: u8, _lo: u8, _hi: u8) -> u8 { panic!(\"{}\", \"x\".repeat(5000)) }";
+        let out = run_differential(&target, reference, rival, &DiffConfig::default()).unwrap();
+        assert!(out.diverged);
+        let rival_out = out.rival_output.expect("missing rival output");
+        assert_eq!(rival_out.kind, "panic");
+        let msg = rival_out.message.expect("missing rival panic message");
+        assert!(msg.ends_with("..."));
+        assert!(msg.chars().count() <= 259);
     }
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.5 (2026-12-28)
+
+Linux `mayflybox` sandbox fix and CI coverage (fixes #12):
+- Unwrap `mayflybox run`'s JSON `RunReport` in `src/sandbox.rs`, extracting `stdout_tail` / `stderr_tail` on success and surfacing `report.error` on non-`task` failures instead of failing with `missing field 'diverged'`.
+- Added 5-second teardown grace to `mayflybox` process timeout so `mayflybox` can flush its JSON `RunReport`.
+- Truncated panic messages in the generated differential harness to 256 Unicode scalar values (`...` suffix) so long panics never overflow `mayflybox`'s 4,000-character `stdout_tail`.
+- Forwarded `RUSTUP_HOME`, `RUSTUP_TOOLCHAIN`, `CARGO_HOME`, and `HOME` when invoking `rustc` in `src/diff.rs` so rustup shims work in containers without `SPECBREAK_RUSTC_BIN`.
+- Mapped `SpecbreakError::DiffError` to exit code `3` (matching judge/sandbox failures) instead of `1` (broken spec), and updated CLI exit-code docs.
+- Added the `mayflybox-linux` CI job installing `mayflybox 0.4.1` and running all unit tests and all 10 benchmark targets through real `mayflybox`.
+
 ## v0.1.4 (2026-12-25)
 
 Synchronized release packaging fix:

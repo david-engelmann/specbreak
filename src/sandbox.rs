@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+use serde::Deserialize;
 use tempfile::TempDir;
 
 use crate::error::{Result, SpecbreakError};
@@ -342,6 +343,97 @@ fn check_cargo_manifest(table: &toml::Table, path: &Path, violations: &mut Vec<S
     }
 }
 
+#[derive(Debug, Deserialize)]
+struct MayflyboxReport {
+    outcome: String,
+    #[serde(default)]
+    task_exit_code: Option<i32>,
+    #[serde(default)]
+    task_signal: Option<i32>,
+    #[serde(default)]
+    error: Option<String>,
+    #[serde(default)]
+    stdout_tail: String,
+    #[serde(default)]
+    stderr_tail: String,
+}
+
+fn unwrap_mayflybox_output(output: Output) -> Result<Output> {
+    match serde_json::from_slice::<MayflyboxReport>(&output.stdout) {
+        Ok(report) => {
+            if report.outcome != "task" {
+                let detail = report
+                    .error
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .or_else(|| {
+                        let s = report.stderr_tail.trim();
+                        if s.is_empty() {
+                            None
+                        } else {
+                            Some(s)
+                        }
+                    })
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| output.status.to_string());
+                return Err(SpecbreakError::DiffError(format!(
+                    "mayflybox sandbox failed (outcome={}): {detail}",
+                    report.outcome
+                )));
+            }
+            if !output.status.success()
+                || report.task_exit_code.is_some_and(|c| c != 0)
+                || report.task_signal.is_some()
+            {
+                let stderr_trimmed = report.stderr_tail.trim();
+                let detail = if !stderr_trimmed.is_empty() {
+                    stderr_trimmed.to_owned()
+                } else if let Some(err) = report
+                    .error
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    err.to_owned()
+                } else {
+                    report.stdout_tail.trim().to_owned()
+                };
+                return Err(SpecbreakError::DiffError(format!(
+                    "mayflybox task failed (status={}, exit_code={:?}, signal={:?}): {detail}",
+                    output.status, report.task_exit_code, report.task_signal
+                )));
+            }
+            Ok(Output {
+                status: output.status,
+                stdout: report.stdout_tail.into_bytes(),
+                stderr: report.stderr_tail.into_bytes(),
+            })
+        }
+        Err(parse_err) => {
+            if !output.status.success() {
+                let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+                let stdout = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+                let detail = match (stderr.is_empty(), stdout.is_empty()) {
+                    (false, false) => format!("{stderr} (stdout={stdout})"),
+                    (false, true) => stderr,
+                    (true, false) => stdout,
+                    (true, true) => String::new(),
+                };
+                Err(SpecbreakError::DiffError(format!(
+                    "mayflybox exited with {}: {detail}",
+                    output.status
+                )))
+            } else {
+                Err(SpecbreakError::DiffError(format!(
+                    "failed to parse mayflybox report: {parse_err} (stdout={})",
+                    String::from_utf8_lossy(&output.stdout)
+                )))
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SandboxKind {
     Mayflybox,
@@ -432,8 +524,15 @@ impl SandboxRunner {
                 .arg("--")
                 .arg(target_exe)
                 .args(args);
-            // Keep root_dir alive until after command finishes by waiting inside this scope.
-            return run_with_timeout(c, timeout, Some(root_dir), work_dir);
+            // Keep root_dir alive until after command finishes, and give mayflybox extra time
+            // to tear down and flush its JSON RunReport if the task hits --timeout.
+            let raw = run_with_timeout(
+                c,
+                timeout + Duration::from_secs(5),
+                Some(root_dir),
+                work_dir,
+            )?;
+            return unwrap_mayflybox_output(raw);
         } else {
             let mut c = Command::new(exe);
             c.args(args);
@@ -551,5 +650,92 @@ mod tests {
             .iter()
             .any(|e| e.contains("target.cfg(unix).dependencies")));
         assert!(errs.iter().any(|e| e.contains("patch")));
+    }
+
+    fn status_with_code(code: u8) -> std::process::ExitStatus {
+        Command::new("sh")
+            .args(["-c", &format!("exit {code}")])
+            .status()
+            .unwrap()
+    }
+
+    #[test]
+    fn unwraps_mayflybox_task_success_report() {
+        let report = r#"{
+            "backend": "namespace",
+            "outcome": "task",
+            "task_exit_code": 0,
+            "task_signal": null,
+            "error": null,
+            "stdout_tail": "{\"diverged\":false,\"checked\":65536}\n",
+            "stderr_tail": ""
+        }"#;
+        let out = unwrap_mayflybox_output(Output {
+            status: status_with_code(0),
+            stdout: report.as_bytes().to_vec(),
+            stderr: Vec::new(),
+        })
+        .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&out.stdout),
+            "{\"diverged\":false,\"checked\":65536}\n"
+        );
+        assert!(out.stderr.is_empty());
+    }
+
+    #[test]
+    fn surfaces_mayflybox_non_task_error_field() {
+        let report = r#"{
+            "backend": "namespace",
+            "outcome": "start_error",
+            "task_exit_code": null,
+            "task_signal": null,
+            "error": "unshare failed: Operation not permitted",
+            "stdout_tail": "",
+            "stderr_tail": ""
+        }"#;
+        let err = unwrap_mayflybox_output(Output {
+            status: status_with_code(125),
+            stdout: report.as_bytes().to_vec(),
+            stderr: Vec::new(),
+        })
+        .unwrap_err();
+        assert!(err
+            .to_string()
+            .contains("unshare failed: Operation not permitted"));
+        assert_eq!(err.exit_code(), 3);
+    }
+
+    #[test]
+    fn surfaces_mayflybox_task_failure_stderr_tail() {
+        let report = r#"{
+            "backend": "namespace",
+            "outcome": "task",
+            "task_exit_code": 101,
+            "task_signal": null,
+            "error": null,
+            "stdout_tail": "",
+            "stderr_tail": "harness panic"
+        }"#;
+        let err = unwrap_mayflybox_output(Output {
+            status: status_with_code(101),
+            stdout: report.as_bytes().to_vec(),
+            stderr: Vec::new(),
+        })
+        .unwrap_err();
+        assert!(err.to_string().contains("harness panic"));
+        assert_eq!(err.exit_code(), 3);
+    }
+
+    #[test]
+    fn surfaces_mayflybox_non_json_cli_error() {
+        let err = unwrap_mayflybox_output(Output {
+            status: status_with_code(2),
+            stdout: Vec::new(),
+            stderr: b"unknown flag --bogus".to_vec(),
+        })
+        .unwrap_err();
+        assert!(err.to_string().contains("unknown flag --bogus"));
+        assert_eq!(err.exit_code(), 3);
     }
 }

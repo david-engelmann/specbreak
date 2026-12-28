@@ -178,7 +178,7 @@ Exit codes:
 - `0`: `unbroken` within the stated budget and search, or `verify` / `replay` / `badge` / `doctor` / `schema` / `bench list` succeeded.
 - `1`: `broken`, `spec_rejected`, `breaker_rejected`, or failed `verify` / `replay`.
 - `2`: Malformed input, policy/sandbox violation, or same-family round without `--allow-same-family`.
-- `3`: Judge unavailable (for example `local` on macOS or aarch64) or `anneal` rejected the Rust subset.
+- `3`: Judge unavailable (for example `local` on macOS or aarch64), differential runner or sandbox failure (such as `mayflybox`), or `anneal` rejected the Rust subset.
 - `64`: CLI usage error.
 - `66`: Missing input file or directory.
 

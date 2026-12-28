@@ -19,6 +19,6 @@ Every command supports `--format json` (or `--json`) for machine consumption.
 | `0` | `unbroken` within the stated budget and search, or non-`run` subcommand succeeded |
 | `1` | `broken`, `spec_rejected`, `breaker_rejected`, or failed `verify` / `replay` |
 | `2` | Malformed input, policy/sandbox violation, or same-family round without `--allow-same-family` |
-| `3` | Judge unavailable (for example `local` on macOS or `aarch64`) or `anneal` rejected the subset |
+| `3` | Judge unavailable (for example `local` on macOS or `aarch64`), differential runner or sandbox failure (`mayflybox`), or `anneal` rejected the subset |
 | `64` | CLI usage error |
 | `66` | Missing input file or directory |

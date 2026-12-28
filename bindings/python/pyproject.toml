@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "specbreak"
-version = "0.1.4"
+version = "0.1.5"
 description = "Every spec has a price. Spec-driven development made the spec the source of truth. specbreak makes it earn that."
 readme = "../../README.md"
 requires-python = ">=3.9"

@@ -201,8 +201,8 @@ jobs:
               ./target/debug/specbreak run "$dir/specbreak.toml" --judge replay --replay-bundle "$dir/committed_bundle" --format json
               rc_run=$?
               set -e
-              echo "$name: replay=$rc_replay run=$rc_run expected=$expected"
-              test "$rc_replay" -eq "$expected"
+              echo "$name: replay=$rc_replay run=$rc_run (expected run=$expected)"
+              test "$rc_replay" -eq 0
               test "$rc_run" -eq "$expected"
               count=$((count + 1))
             fi

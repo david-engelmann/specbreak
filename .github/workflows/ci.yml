@@ -169,6 +169,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install mayflybox 0.4.1
         run: cargo install --locked mayflybox --version 0.4.1
+      - name: Allow unprivileged user namespaces for mayflybox on Ubuntu 24.04
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          mayflybox doctor
       - name: Verify mayflybox detection and run unit tests inside mayflybox
         run: |
           cargo build --bin specbreak

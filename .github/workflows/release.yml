@@ -26,10 +26,6 @@ jobs:
             targets: "aarch64-unknown-linux-musl"
             rust_targets: "aarch64-unknown-linux-musl"
             artifact_name: "cli-aarch64-unknown-linux-musl"
-          - os: macos-15
-            targets: "aarch64-apple-darwin x86_64-apple-darwin"
-            rust_targets: "aarch64-apple-darwin,x86_64-apple-darwin"
-            artifact_name: "cli-macos"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -71,16 +67,9 @@ jobs:
           - os: ubuntu-24.04-arm
             manylinux: "2_28"
             args: "--release --out ../../wheels-out"
-          - os: macos-15
-            manylinux: ""
-            args: "--release --out ../../wheels-out --target universal2-apple-darwin"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.os == 'macos-15'
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-apple-darwin,aarch64-apple-darwin
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -99,6 +88,48 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ strategy.job-index }}
+          path: wheels-out/*.whl
+
+  macos-release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build macOS CLI archives
+        run: |
+          mkdir -p release-assets
+          for tgt in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --locked --target "$tgt" --bin specbreak --bin specbreak-judge
+            rm -rf staging && mkdir -p staging
+            cp "target/$tgt/release/specbreak" staging/
+            cp "target/$tgt/release/specbreak-judge" staging/
+            cp LICENSE-MIT LICENSE-APACHE README.md staging/
+            tar -C staging -czf "release-assets/specbreak-${{ github.ref_name }}-${tgt}.tar.gz" .
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-macos
+          path: release-assets/*.tar.gz
+      - name: Build macOS universal2 Python wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          maturin-version: "v1.16.0"
+          working-directory: bindings/python
+          command: build
+          manylinux: ""
+          args: --release --out ../../wheels-out --target universal2-apple-darwin
+      - name: Smoke-test built wheel
+        run: |
+          python3 -m pip install wheels-out/*.whl
+          python3 -c "import specbreak as sb; assert sb.anneal_pin() == 'anneal-v0.2.0-alpha.17'; assert sb.testing.ScriptedJudge is not None; print('wheel smoke ok')"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-macos
           path: wheels-out/*.whl
 
   sdist:
@@ -147,7 +178,7 @@ jobs:
           push-to-registry: true
 
   publish-github-release:
-    needs: [cli-archives, wheels, sdist, judge-image]
+    needs: [cli-archives, wheels, macos-release, sdist, judge-image]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v8
@@ -179,7 +210,7 @@ jobs:
           files: dist-release/*
 
   publish-pypi:
-    needs: [wheels, sdist]
+    needs: [wheels, macos-release, sdist]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     environment:
